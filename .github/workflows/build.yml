@@ -1,0 +1,69 @@
+name: Android VPN
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  FLUTTER_VERSION: 3.50.2
+  GOMOBILE_VERSION: v0.0.0-20260908204917-8b95e45f8d3e
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: core/go.mod
+          cache-dependency-path: core/go.sum
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - name: NDK and gomobile
+        run: |
+          ndk="$(sed -n 's/.*ndkVersion = "\(.*\)".*/\1/p' app/android/app/build.gradle.kts)"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" > /dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+          go install "golang.org/x/mobile/cmd/gomobile@$GOMOBILE_VERSION" "golang.org/x/mobile/cmd/gobind@$GOMOBILE_VERSION"
+      - name: Verify the Persian interface
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze --no-pub lib test
+          flutter test --no-pub test/vpn_test.dart
+      - name: WARP engine
+        uses: ./.github/actions/warp-engine
+        with:
+          platforms: android-arm64-v8a.tar.gz=android-arm64-v8a android-armeabi-v7a.tar.gz=android-armeabi-v7a android-x86_64.tar.gz=android-x86_64
+      - name: Assemble separate Android packages
+        run: |
+          v=$(awk '/^version:/{split($2,a,"[+]"); print a[1]}' app/pubspec.yaml)
+          mkdir -p app/android/app/libs out
+          (cd core && gomobile bind -target=android -androidapi 24 -trimpath \
+            -ldflags "-s -w -X github.com/mtpali/FirefoxVPN/core/internal/version.Current=$v" \
+            -o ../app/android/app/libs/core.aar ./mobile)
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            install -D -m 0755 "third_party/aether/android-$abi/aether" "app/android/app/src/main/jniLibs/$abi/libaether.so"
+          done
+          cd app
+          flutter build apk --release --no-pub --split-per-abi --dart-define=APP_VERSION="$v"
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "build/app/outputs/flutter-apk/app-$abi-release.apk" "../out/VPN-$abi.apk"
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: VPN-Android
+          path: out/*.apk
+          if-no-files-found: error
