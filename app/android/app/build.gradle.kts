@@ -81,6 +81,10 @@ android {
 
     buildTypes {
         release {
+            // Flutter supplies proguard-android-optimize.txt, its embedding
+            // rules and app/proguard-rules.pro when shrinking is enabled.
+            isMinifyEnabled = true
+            isShrinkResources = true
             // Signed with the release key; without key.properties (a fork,
             // a machine without the key) with the debug key, which cannot
             // update an installed release.

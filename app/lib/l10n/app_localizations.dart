@@ -333,8 +333,6 @@ abstract class AppLocalizations {
 
   String get routingDirect;
 
-  String get routingDirectHint;
-
   String get region;
 
   String get regionIr;
@@ -384,12 +382,6 @@ abstract class AppLocalizations {
   String get proxyPort;
 
   String get appPort;
-
-  String get welcomeTitle;
-
-  String get welcomeBody;
-
-  String get start;
 
   String get yes;
 

@@ -458,10 +458,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get routingDirect => 'اتصال مستقیم برای سایت‌های داخلی';
 
   @override
-  String get routingDirectHint =>
-      'سایت‌ها و IP های کشور انتخاب‌شده از VPN عبور نمی‌کنند: سریع‌تر باز می‌شوند و از حجم کم نمی‌کنند.';
-
-  @override
   String get region => 'کشور';
 
   @override
@@ -542,16 +538,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get appPort => 'پورت اپ';
-
-  @override
-  String get welcomeTitle => 'راه‌اندازی VPN';
-
-  @override
-  String get welcomeBody =>
-      'کشور را برای مسیریابی انتخاب کنید. سایت‌های داخلی آن کشور مستقیماً و بدون VPN باز می‌شوند.';
-
-  @override
-  String get start => 'شروع';
 
   @override
   String get yes => 'بله';

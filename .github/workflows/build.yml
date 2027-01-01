@@ -43,6 +43,9 @@ jobs:
           flutter pub get
           flutter analyze --no-pub lib test
           flutter test --no-pub
+      - name: Verify new-profile routing and persistence
+        working-directory: core
+        run: go test ./mobile -run '^TestPhone' -count=1
       - name: WARP engine
         uses: ./.github/actions/warp-engine
         with:
@@ -56,8 +59,27 @@ jobs:
             -o ../app/android/app/libs/core.aar ./mobile)
           install -D -m 0755 third_party/aether/android-armeabi-v7a/aether app/android/app/src/main/jniLibs/armeabi-v7a/libaether.so
           cd app
-          flutter build apk --release --no-pub --target-platform=android-arm --split-per-abi --split-debug-info="$RUNNER_TEMP/symbols" --dart-define=APP_VERSION="$v"
+          flutter build apk --release --no-pub --target-platform=android-arm --split-per-abi --obfuscate --split-debug-info="$RUNNER_TEMP/symbols" --dart-define=APP_VERSION="$v"
           cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk ../out/VPN-ARMv7.apk
+      - name: Check R8 optimization and name mapping
+        run: |
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import re
+          from zipfile import ZipFile
+          mapping = Path("app/build/app/outputs/mapping/release/mapping.txt").read_text()
+          renamed = sum(src != dst for src, dst in re.findall(r"^(\S+) -> (\S+):$", mapping, re.M))
+          assert renamed > 0, "R8 did not rename classes"
+          print("R8 renamed classes:", renamed)
+          with ZipFile("out/VPN-ARMv7.apk") as apk:
+              dex = apk.read("classes.dex")
+              assert b'~~R8{' in dex and b'"r8-mode":"full"' in dex
+              assert b'Lcom/mtpali/firefoxvpn/Tun2Socks;' in dex
+              for name in (b'TProxyStartService', b'TProxyStopService', b'TProxyIsRunning', b'TProxyGetStats'):
+                  assert name in dex
+          PYTHON
+      - name: Recompress the CI package and check signer and payload
+        run: bash scripts/compact-ci-apk.sh out/VPN-ARMv7.apk
       - name: Verify the ABI, native libraries and APK signature
         run: |
           python3 - <<'PYTHON'

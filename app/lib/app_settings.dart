@@ -15,9 +15,6 @@ class AppSettings extends ChangeNotifier {
 
   final File? file;
 
-  /// True until the user finished the welcome page.
-  bool firstRun = false;
-
   /// Shows the public IP (the address websites see). Off by default: the
   /// location is shown by its country either way.
   bool showPublicIp = false;
@@ -49,7 +46,6 @@ class AppSettings extends ChangeNotifier {
   /// The core's routing regions (`routing.region`); empty is none.
   static const regions = ['ir', 'cn', 'ru', 'af', 'tr', 'id', 'br', ''];
 
-  static const defaultRegion = 'ir';
   Locale get locale => const Locale('fa');
 
   static Future<AppSettings> load(String dataDir) async {
@@ -60,14 +56,11 @@ class AppSettings extends ChangeNotifier {
     try {
       raw = await s.file!.readAsString();
     } on FileSystemException {
-      // First run: defaults, and the welcome page.
-      s.firstRun = true;
       return s;
     }
     try {
       final j = jsonDecode(raw);
       if (j is Map<String, Object?>) {
-        s.firstRun = j['welcome_done'] != true;
         s.showPublicIp = j['show_public_ip'] == true;
         s.showAppModeSwitch = j['show_app_mode_switch'] == true;
         s.signInMethod =
@@ -90,7 +83,6 @@ class AppSettings extends ChangeNotifier {
 
   void update({
     SignInMethod? signInMethod,
-    bool? firstRun,
     bool? showPublicIp,
     bool? showAppModeSwitch,
     DateTime? lowQuotaDismissedAt,
@@ -103,7 +95,6 @@ class AppSettings extends ChangeNotifier {
     this.showPublicIp = showPublicIp ?? this.showPublicIp;
     this.showAppModeSwitch = showAppModeSwitch ?? this.showAppModeSwitch;
     this.lowQuotaDismissedAt = lowQuotaDismissedAt ?? this.lowQuotaDismissedAt;
-    this.firstRun = firstRun ?? this.firstRun;
 
     this.signInMethod = signInMethod ?? this.signInMethod;
     notifyListeners();
@@ -135,7 +126,6 @@ class AppSettings extends ChangeNotifier {
       await f.parent.create(recursive: true);
       final data = jsonEncode({
         'signin_method': signInMethod.name,
-        'welcome_done': !firstRun,
         'show_public_ip': showPublicIp,
         'show_app_mode_switch': showAppModeSwitch,
         'low_quota_dismissed_at': lowQuotaDismissedAt?.toIso8601String(),

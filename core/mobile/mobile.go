@@ -113,7 +113,7 @@ func Start(dataDir string, on bool) error {
 	if err := useAndroidRoots(paths.Dir); err != nil {
 		return err
 	}
-	if err := neverSleep(paths.Config); err != nil {
+	if err := prepareMobileConfig(paths.Config); err != nil {
 		return err
 	}
 	checkPidfd()
@@ -299,17 +299,23 @@ func ProxyAddress() string {
 	return addr
 }
 
-// neverSleep sets proxy.idle_sleep to 0 in the config at path: the phone
-// keeps its connection to Mozilla open while it is on (the user turned the
-// whole phone's VPN on), and the app does not offer the setting there.
-func neverSleep(path string) error {
-	cfg, _, err := config.Load(path)
-	if err != nil {
+// prepareMobileConfig creates the phone's settings before any UI or VPN
+// connection can use them. Only a new profile gets Iran's direct rules.
+// Existing users can change the region or disable direct routing permanently.
+func prepareMobileConfig(path string) error {
+	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
+		cfg := config.Default() // RegionIran, its rules and matching Geo sources.
+		cfg.Routing.Enabled = true
+		cfg.Proxy.IdleSleep = 0
+		return config.Save(path, cfg)
+	} else if err != nil {
 		return err
 	}
-	if cfg.Proxy.IdleSleep == 0 {
-		return nil
+	cfg, _, err := config.Load(path)
+	if err != nil || cfg.Proxy.IdleSleep == 0 {
+		return err
 	}
+	// A mobile VPN keeps its connection open until the user stops it.
 	cfg.Proxy.IdleSleep = 0
 	return config.Save(path, cfg)
 }

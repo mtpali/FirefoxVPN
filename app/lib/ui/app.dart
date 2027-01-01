@@ -13,7 +13,6 @@ import 'focus_ring.dart';
 import 'mobile_shell.dart';
 import 'port_dialog.dart';
 import 'still_when_hidden.dart';
-import 'welcome_page.dart';
 import 'widgets.dart';
 
 final ThemeData oledTheme = _buildOledTheme();
@@ -198,9 +197,6 @@ class _ShellState extends State<Shell> {
     builder: (context, _) {
       final core = widget.core;
       final status = core.status;
-      if (widget.settings.firstRun && status != null) {
-        return WelcomePage(core: core, settings: widget.settings);
-      }
       return MobileShell(
         core: core,
         settings: widget.settings,

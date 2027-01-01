@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vpn/app_settings.dart';
 import 'package:vpn/l10n/app_localizations.dart';
 import 'package:vpn/ui/app.dart';
-import 'package:vpn/ui/welcome_page.dart';
+import 'package:vpn/ui/overview_page.dart';
+import 'package:vpn/core/models.dart';
 import 'package:vpn/core/core_controller.dart';
 import 'package:vpn/ui/visible_poll.dart';
 import 'package:vpn/ui/about_page.dart';
@@ -35,32 +36,29 @@ void main() {
     }
   });
 
-  testWidgets('Iran is selected on first run even with a foreign locale', (
-    tester,
-  ) async {
-    tester.binding.platformDispatcher.localeTestValue = const Locale(
-      'en',
-      'US',
-    );
-    addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
-    final core = CoreController(() => throw StateError('offline'));
-    addTearDown(core.dispose);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: oledTheme,
-        locale: const Locale('fa'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: VpnApp.localizationsDelegates,
-        home: WelcomePage(core: core, settings: AppSettings()..firstRun = true),
-      ),
-    );
-    await tester.pumpAndSettle();
-    final field = tester.widget<DropdownButtonFormField<String>>(
-      find.byType(DropdownButtonFormField<String>),
-    );
-    expect(field.initialValue, 'ir');
-    expect(find.text('ایران'), findsOneWidget);
-  });
+  testWidgets(
+    'Launch opens home without a country prompt even in another locale',
+    (tester) async {
+      tester.binding.platformDispatcher.localeTestValue = const Locale(
+        'en',
+        'US',
+      );
+      addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+      final core = CoreController(() => throw StateError('offline'));
+      addTearDown(core.dispose);
+      final settings = AppSettings();
+      await tester.pumpWidget(VpnApp(core: core, settings: settings));
+      core.status = CoreStatus.fromJson({
+        'state': {'phase': 'off', 'message': 'off'},
+      });
+      settings.update(showPublicIp: false);
+      await tester.pumpAndSettle();
+      expect(find.byType(OverviewPage), findsOneWidget);
+      expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+      expect(find.text('VPN'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('detail reads pause on hide and exit on dispose', (tester) async {
     var count = 0;
