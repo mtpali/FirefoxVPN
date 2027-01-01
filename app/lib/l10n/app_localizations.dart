@@ -83,8 +83,6 @@ abstract class AppLocalizations {
 
   String get appTitle;
 
-  String get navOverview;
-
   String get navAccounts;
 
   String get navSettings;
@@ -203,14 +201,6 @@ abstract class AppLocalizations {
 
   String get reasonSignInRequired;
 
-  String get reasonSignInConfirm;
-
-  String reasonSignInFailed(String detail);
-
-  String reasonSignInWait(String time);
-
-  String reasonSignInRetry(String detail, String time);
-
   String get reasonNotEntitled;
 
   String get more;
@@ -311,8 +301,6 @@ abstract class AppLocalizations {
 
   String get signInDns;
 
-  String get coreConnecting;
-
   String get coreLost;
 
   String get cantReachCore;
@@ -334,20 +322,6 @@ abstract class AppLocalizations {
   String get settingsNoMatch;
 
   String get sectionGeneral;
-
-
-
-
-
-
-
-  String get closeBehavior;
-
-  String get closeAsk;
-
-  String get closeTray;
-
-  String get closeQuit;
 
   String get sectionConnection;
 
@@ -381,29 +355,9 @@ abstract class AppLocalizations {
 
   String get saved;
 
-  String get dataFolder;
-
   String get openFolder;
 
-  String get unofficialNote;
-
-  String get closeTitle;
-
-  String get closeBody;
-
-  String get rememberChoice;
-
-  String get minimizeToTray;
-
   String get quit;
-
-  String get trayOpen;
-
-  String get trayQuit;
-
-  String get trayProxyOnly;
-
-  String get traySetSystemProxy;
 
   String errPortInUse(String port);
 
@@ -437,13 +391,7 @@ abstract class AppLocalizations {
 
   String get start;
 
-  String routingSuggestTitle(String country);
-
-  String routingSuggestBody(String country);
-
   String get yes;
-
-  String get notNow;
 
   String get navServers;
 
@@ -761,81 +709,15 @@ abstract class AppLocalizations {
 
   String get showAppModeSwitch;
 
-  String get liveTraffic;
-
-  String get totalTraffic;
-
   String get verboseLogs;
 
   String get webDashboard;
 
-  String get webDashboardOpen;
-
-  String get webDashboardHint;
-
   String numberInvalid(int min, int max);
-
-  String get notifySwitchedTitle;
-
-  String notifySwitchedBody(String name);
-
-  String get notifySignInTitle;
-
-  String get notifySignInBody;
 
   String get navAbout;
 
-  String get appVersionLabel;
-
-  String get coreVersionLabel;
-
-  String get checkUpdates;
-
-  String get checkingUpdates;
-
-  String get upToDate;
-
-  String updateAvailable(String version);
-
-  String updateRequired(String version);
-
   String get download;
-
-  String updateCheckFailed(String error);
-
-  String get updateCheckNoNetwork;
-
-  String get updateNow;
-
-  String updateDownloading(String version);
-
-  String updateReady(String version);
-
-  String updateInstalling(String version);
-
-  String updateFailed(String version);
-
-  String updateDone(String version);
-
-  String updateRolledBack(String version);
-
-  String updateDenied(String version);
-
-  String updateDeniedMac(String version);
-
-  String get repoNotSet;
-
-  String get sourceCode;
-
-  String get tapToConnect;
-
-  String get tapToDisconnect;
-
-  String get startOnBoot;
-
-  String get connectOnStartup;
-
-  String get autostartShowsWindow;
 
   String get proxyServiceActive;
 
@@ -1059,8 +941,6 @@ abstract class AppLocalizations {
 
   String get tunInstallAgain;
 
-  String get trayTunMode;
-
   String get removeTunService;
 
   String get removeTunServiceHint;
@@ -1166,8 +1046,6 @@ abstract class AppLocalizations {
   String get warpHint;
 
   String get warpUnavailable;
-
-  String get warpServer;
 
   String get warpSitesSee;
 

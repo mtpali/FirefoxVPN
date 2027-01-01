@@ -1,3 +1,4 @@
+import 'package:vpn/ui/app.dart';
 import 'package:vpn/ui/focus_ring.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -10,6 +11,7 @@ void main() {
     final ring = find.byKey(const ValueKey('focus-ring'));
     await tester.pumpWidget(
       MaterialApp(
+        theme: oledTheme,
         home: FocusRing(
           child: Scaffold(
             body: Column(
@@ -50,6 +52,7 @@ void main() {
     addTearDown(label.dispose);
     await tester.pumpWidget(
       MaterialApp(
+        theme: oledTheme,
         // Around the pages, as in the app: they paint in layers of their
         // own, so the button painting again does not paint the ring.
         builder: (context, child) => FocusRing(atStart: true, child: child!),

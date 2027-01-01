@@ -1,13 +1,12 @@
 {
   "@@locale": "fa",
   "appTitle": "VPN",
-  "navOverview": "نمای کلی",
   "navAccounts": "حساب‌ها",
   "navSettings": "تنظیمات",
   "stateConnected": "متصل",
   "stateConnecting": "در حال اتصال…",
   "stateWaiting": "در انتظار",
-  "waitingForAccount": "برای اتصال، در بخش حساب‌ها یک Firefox Account اضافه کنید.",
+  "waitingForAccount": "برای اتصال، در بخش حساب‌ها یک حساب فایرفاکس اضافه کنید.",
   "waitingForEnabledAccount": "همه حساب‌ها خاموش هستند. یکی را در صفحه حساب‌ها روشن کنید.",
   "stateError": "خطا",
   "stateUnknown": "نامشخص",
@@ -40,7 +39,7 @@
   "addAccount": "افزودن حساب",
   "lowQuotaNotice": "حجم این حساب رو به اتمام است. با افزودن یک حساب دیگر، {size} حجم بیشتر خواهید داشت.",
   "noAccounts": "هنوز حسابی نیست",
-  "noAccountsHint": "برای اتصال یک Firefox Account اضافه کنید.",
+  "noAccountsHint": "برای اتصال یک حساب فایرفاکس اضافه کنید.",
   "delayTestFailed": "تاخیر سرورها اندازه‌گیری نشد. اینترنت را بررسی کنید.",
   "delayFromLastTest": "از تست قبلی",
   "createAccountTitle": "حساب Firefox ندارید؟",
@@ -61,10 +60,6 @@
   "reasonQuotaThreshold": "حجم این حساب به {percent}٪ رسید و حساب بعدی فعال شد.",
   "reasonQuotaExhausted": "حجم این ماه تمام شده؛ بعد از ریست ماهانه دوباره استفاده می‌شود.",
   "reasonSignInRequired": "برای استفاده از این حساب، دوباره وارد شوید.",
-  "reasonSignInConfirm": "موزیلا می‌خواهد ورود تایید شود: «ورود دوباره» را بزنید (فقط کد لازم است).",
-  "reasonSignInFailed": "ورود خودکار ناموفق بود ({detail}). دوباره وارد شوید.",
-  "reasonSignInWait": "ورود خودکار قبلی کمی بعد از کار افتاد؛ تلاش بعدی ساعت {time} است.",
-  "reasonSignInRetry": "ورود خودکار کامل نشد ({detail})؛ ساعت {time} دوباره تلاش می‌شود.",
   "reasonNotEntitled": "موزیلا این حساب را قبول نکرد. یک بار دوباره وارد آن شوید؛ اگر باز قبول نشد، موزیلا به این حساب VPN نمی‌دهد (معمولا حساب‌هایی با ایمیل موقت) و باید حساب دیگری اضافه کنید.",
   "more": "بیشتر",
   "refreshQuota": "به‌روزرسانی حجم",
@@ -73,7 +68,7 @@
   "removeBody": "{name} و اطلاعات ورود ذخیره‌شده آن از این کامپیوتر حذف می‌شود. بعدا می‌توانید دوباره اضافه‌اش کنید.",
   "unlimitedQuota": "حجم نامحدود",
   "signInTitle": "ورود",
-  "signInIntro": "با Firefox Account وارد شوید.",
+  "signInIntro": "با حساب فایرفاکس وارد شوید.",
   "email": "ایمیل",
   "emailInvalid": "ایمیل حساب را وارد کنید",
   "password": "رمز عبور",
@@ -101,9 +96,9 @@
   "stepEmailLink": "لینک تاییدی را که موزیلا به {email} فرستاد باز کنید. ادامه کار خودکار است.",
   "signInFailed": "حساب اضافه نشد.",
   "signInCancelled": "ورود لغو شد.",
-  "signInNoAccount": "هیچ Firefox Account با این ایمیل وجود ندارد.",
-  "signInNoAccountHint": "ایمیل را بررسی کنید، یا با همین ایمیل یک Firefox Account رایگان در سایت موزیلا بسازید، آن را از صندوق ایمیلتان تایید کنید و بعد اینجا اضافه‌اش کنید.",
-  "createAccountButton": "ساخت Firefox Account",
+  "signInNoAccount": "هیچ حساب فایرفاکسی با این ایمیل وجود ندارد.",
+  "signInNoAccountHint": "ایمیل را بررسی کنید، یا با همین ایمیل یک حساب فایرفاکس رایگان در سایت موزیلا بسازید، آن را از صندوق ایمیلتان تایید کنید و بعد اینجا اضافه‌اش کنید.",
+  "createAccountButton": "ساخت حساب فایرفاکس",
   "signInWrongPassword": "رمز عبور اشتباه است.",
   "signInNoPassword": "این حساب رمز ندارد؛ با گوگل یا اپل ساخته شده است. یک رمز بگذارید و بعد با همان رمز اینجا وارد شوید.",
   "setPasswordButton": "ساختن رمز",
@@ -115,7 +110,6 @@
   "signInTimedOut": "ورود بیش از حد طول کشید. دوباره شروع کنید.",
   "signInNetwork": "به موزیلا وصل نشد. اینترنت را بررسی کنید و دوباره امتحان کنید.",
   "signInDns": "DNS جواب نداد. در تنظیمات، DNS سیستم را روشن کنید یا تنظیمات را به حالت پیش‌فرض برگردانید.",
-  "coreConnecting": "در حال اتصال به هسته…",
   "coreLost": "ارتباط با هسته قطع شد. در حال تلاش دوباره…",
   "cantReachCore": "دسترسی به هسته ممکن نیست",
   "startingCore": "در حال اجرای هسته…",
@@ -127,10 +121,6 @@
   "settingsTitle": "تنظیمات",
   "settingsNoMatch": "چیزی پیدا نشد",
   "sectionGeneral": "عمومی",
-  "closeBehavior": "هنگام بستن پنجره",
-  "closeAsk": "هر بار بپرس",
-  "closeTray": "پنهان شدن کنار ساعت",
-  "closeQuit": "خروج از برنامه",
   "sectionConnection": "اتصال",
   "localProxy": "پروکسی محلی",
   "systemProxy": "پروکسی سیستم",
@@ -147,18 +137,8 @@
   "regionBr": "برزیل",
   "regionNone": "هیچ‌کدام",
   "saved": "ذخیره شد",
-  "dataFolder": "پوشه داده",
   "openFolder": "باز کردن پوشه",
-  "unofficialNote": "کلاینت غیررسمی. وابسته به Mozilla نیست.",
-  "closeTitle": "پنجره بسته شود؟",
-  "closeBody": "وقتی برنامه کنار ساعت پنهان باشد، VPN وصل می‌ماند. با خروج، قطع می‌شود.",
-  "rememberChoice": "انتخابم را به خاطر بسپار",
-  "minimizeToTray": "پنهان شدن کنار ساعت",
   "quit": "خروج",
-  "trayOpen": "باز کردن",
-  "trayQuit": "خروج",
-  "trayProxyOnly": "فقط سرویس پروکسی",
-  "traySetSystemProxy": "تنظیم پروکسی سیستم",
   "errPortInUse": "پورت {port} در اختیار برنامه دیگری است و اپ نمی‌تواند به هسته‌اش وصل شود.",
   "proxyPortInUse": "پورت {port} در اختیار برنامه دیگری است و پروکسی اجرا نمی‌شود.",
   "changePort": "تغییر پورت",
@@ -175,10 +155,7 @@
   "welcomeTitle": "راه‌اندازی VPN",
   "welcomeBody": "کشور را برای مسیریابی انتخاب کنید. سایت‌های داخلی آن کشور مستقیماً و بدون VPN باز می‌شوند.",
   "start": "شروع",
-  "routingSuggestTitle": "مسیریابی مستقیم برای {country}؟",
-  "routingSuggestBody": "سایت‌ها و IP های {country} مستقیم و بدون VPN باز می‌شوند. بعدا در بخش مسیریابی قابل تغییر است.",
   "yes": "بله",
-  "notNow": "فعلا نه",
   "navServers": "سرورها",
   "navLogs": "لاگ‌ها",
   "realDelay": "تاخیر واقعی",
@@ -337,44 +314,11 @@
   "showPublicIp": "نمایش IP عمومی",
   "speedInNotification": "نمایش سرعت در اعلان",
   "showAppModeSwitch": "تغییر سریع حالت VPN",
-  "liveTraffic": "سرعت لحظه‌ای",
-  "totalTraffic": "ترافیک کل",
   "verboseLogs": "لاگ کامل",
   "webDashboard": "داشبورد وب",
-  "webDashboardOpen": "باز کردن",
-  "webDashboardHint": "تنظیمات پیشرفته و ابزارهای بیشتر",
   "numberInvalid": "عددی از {min} تا {max} وارد کنید",
-  "notifySwitchedTitle": "حساب عوض شد",
-  "notifySwitchedBody": "الان از {name} استفاده می‌شود.",
-  "notifySignInTitle": "نیاز به ورود",
-  "notifySignInBody": "یکی از حساب‌ها باید در صفحه حساب‌ها دوباره وارد شود.",
-  "navAbout": "درباره موبایل تینا",
-  "appVersionLabel": "نسخه برنامه",
-  "coreVersionLabel": "نسخه هسته",
-  "checkUpdates": "بررسی به‌روزرسانی",
-  "checkingUpdates": "در حال بررسی…",
-  "upToDate": "آخرین نسخه را دارید.",
-  "updateAvailable": "نسخه {version} منتشر شده است.",
-  "updateRequired": "لطفا به نسخه {version} به‌روزرسانی کنید. این به‌روزرسانی ضروری است.",
+  "navAbout": "موبایل تینا",
   "download": "دانلود",
-  "updateCheckFailed": "بررسی به‌روزرسانی ممکن نشد: {error}",
-  "updateCheckNoNetwork": "اتصال به GitHub برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.",
-  "updateNow": "به‌روزرسانی",
-  "updateDownloading": "در حال دانلود نسخه {version}…",
-  "updateReady": "نسخه {version} آماده نصب است.",
-  "updateInstalling": "در حال نصب نسخه {version}؛ برنامه بسته و دوباره باز می‌شود.",
-  "updateFailed": "به‌روزرسانی به نسخه {version} انجام نشد.",
-  "updateDone": "برنامه به نسخه {version} به‌روز شد.",
-  "updateRolledBack": "به‌روزرسانی به نسخه {version} کامل نشد و برنامه به نسخه قبلی برگشت.",
-  "updateDenied": "سیستم اجازه نداد برنامه فایل‌هایش را عوض کند و نسخه {version} نصب نشد. آن را دانلود کنید و دستی نصب کنید.",
-  "updateDeniedMac": "macOS اجازه نداد برنامه خودش را به نسخه {version} به‌روز کند. در System Settings › Privacy & Security › App Management به VPN اجازه دهید، یا نسخه جدید را دانلود کنید.",
-  "repoNotSet": "آدرس مخزن گیت‌هاب هنوز تنظیم نشده است.",
-  "sourceCode": "کد منبع",
-  "tapToConnect": "برای اتصال کلیک کنید",
-  "tapToDisconnect": "برای قطع اتصال کلیک کنید",
-  "startOnBoot": "اجرا با روشن شدن سیستم",
-  "connectOnStartup": "اتصال خودکار هنگام روشن شدن",
-  "autostartShowsWindow": "نمایش پنجره برنامه",
   "proxyServiceActive": "سرویس پروکسی فعال",
   "navHome": "خانه",
   "groupApp": "برنامه",
@@ -486,7 +430,6 @@
   "tunNoDriver": "درایور TUN سیستم در دسترس نیست. سیستم را ری‌استارت کنید و دوباره امتحان کنید.",
   "tunInstall": "نصب",
   "tunInstallAgain": "نصب دوباره",
-  "trayTunMode": "حالت TUN (همه برنامه‌ها)",
   "removeTunService": "حذف سرویس TUN",
   "removeTunServiceHint": "سرویس سیستمی که حالت TUN از آن استفاده می‌کند حذف می‌شود. با انتخاب دوباره حالت TUN، دوباره نصب می‌شود.",
   "tunServiceRemoved": "سرویس TUN حذف شد.",
@@ -540,7 +483,6 @@
   "warp": "WARP",
   "warpHint": "وقتی موزیلا در اینترنت شما مسدود شده باشد، اتصال از طریق WARP کلودفلر برقرار می‌شود.",
   "warpUnavailable": "WARP در این نسخه نیست.",
-  "warpServer": "سرور WARP",
   "warpSitesSee": "کشوری که سایت‌ها می‌بینند",
   "warpLog": "لاگ WARP",
   "warpHelped": "با کمک WARP وصل شد",
@@ -737,30 +679,6 @@
       }
     }
   },
-  "@reasonSignInFailed": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      }
-    }
-  },
-  "@reasonSignInWait": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "@reasonSignInRetry": {
-    "placeholders": {
-      "detail": {
-        "type": "String"
-      },
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "@removeBody": {
     "placeholders": {
       "name": {
@@ -820,20 +738,6 @@
   "@portDialogBody": {
     "placeholders": {
       "port": {
-        "type": "String"
-      }
-    }
-  },
-  "@routingSuggestTitle": {
-    "placeholders": {
-      "country": {
-        "type": "String"
-      }
-    }
-  },
-  "@routingSuggestBody": {
-    "placeholders": {
-      "country": {
         "type": "String"
       }
     }
@@ -954,90 +858,6 @@
       },
       "max": {
         "type": "int"
-      }
-    }
-  },
-  "@notifySwitchedBody": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "@updateAvailable": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@updateRequired": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@updateCheckFailed": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "@updateDownloading": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@updateReady": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@updateInstalling": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@updateFailed": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@updateDone": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@updateRolledBack": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@updateDenied": {
-    "placeholders": {
-      "version": {
-        "type": "String"
-      }
-    }
-  },
-  "@updateDeniedMac": {
-    "placeholders": {
-      "version": {
-        "type": "String"
       }
     }
   },

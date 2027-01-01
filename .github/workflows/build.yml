@@ -42,7 +42,7 @@ jobs:
         run: |
           flutter pub get
           flutter analyze --no-pub lib test
-          flutter test --no-pub test/vpn_test.dart
+          flutter test --no-pub
       - name: WARP engine
         uses: ./.github/actions/warp-engine
         with:

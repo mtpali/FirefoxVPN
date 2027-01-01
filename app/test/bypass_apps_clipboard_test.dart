@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:vpn/l10n/app_localizations.dart';
 import 'package:vpn/ui/bypass_apps_page.dart';
+import 'package:vpn/ui/app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -61,7 +62,9 @@ void main() {
   Future<void> openPage(WidgetTester tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        theme: oledTheme,
+        locale: const Locale('fa'),
+        localizationsDelegates: VpnApp.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Builder(
           builder: (context) => Scaffold(
@@ -113,7 +116,7 @@ void main() {
     expect(saves.last['only'], ['com.example.other']);
     expect(saves.last['declined'], ['my.bank']);
 
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(saves.where((save) => save['apply'] == true), hasLength(1));
     expect(saves.last['bypass'], ['org.telegram']);

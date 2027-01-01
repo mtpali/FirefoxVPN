@@ -131,29 +131,6 @@ List<(String, List<SettingsEntry>)> settingsGroups(
   ),
 ];
 
-/// Whether a setting the search found is on this platform at all. The
-/// index is shared, but a computer's settings are not on a phone and the
-/// other way round; these follow the `if (Platform...)` conditions in the
-/// sections' own code.
-bool settingOnThisPlatform(AppLocalizations l, String name) {
-  final computer = Platform.isWindows || Platform.isLinux || Platform.isMacOS;
-  final computerOnly = {
-    l.closeBehavior,
-    l.startOnBoot,
-    l.autostartShowsWindow,
-    l.connectOnStartup,
-  };
-  final androidOnly = {
-    l.showAppModeSwitch,
-    l.speedInNotification,
-    l.connectionMode,
-    l.bypassApps,
-  };
-  if (!computer && computerOnly.contains(name)) return false;
-  if (!Platform.isAndroid && androidOnly.contains(name)) return false;
-  return true;
-}
-
 /// A section's name as the list shows it, for saying where a setting that
 /// a search found lives.
 String settingsSectionName(AppLocalizations l, SettingsSection section) {
@@ -165,20 +142,11 @@ String settingsSectionName(AppLocalizations l, SettingsSection section) {
   return l.settingsTitle;
 }
 
-/// Every setting the list's search can find, with the section that holds
-/// it. test/settings_search_test.dart builds the same list from the
-/// sections' own code and fails when the two differ, so a setting added to
-/// a section cannot be left out of the search quietly.
 List<(SettingsSection, String)> settingsIndex(AppLocalizations l) => [
-  (SettingsSection.general, l.autostartShowsWindow),
-  (SettingsSection.general, l.closeBehavior),
-  (SettingsSection.general, l.connectOnStartup),
-
   (SettingsSection.general, l.sectionGeneral),
   (SettingsSection.general, l.showAppModeSwitch),
   (SettingsSection.general, l.showPublicIp),
   (SettingsSection.general, l.speedInNotification),
-  (SettingsSection.general, l.startOnBoot),
 
   (SettingsSection.connection, l.connectionMode),
   (SettingsSection.connection, l.ipVersion),
@@ -502,7 +470,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   for (final entry in settingsIndex(l))
                     if (foldForSearch(entry.$2).contains(_query) &&
                         sections.any((e) => e.$1 == entry.$1) &&
-                        settingOnThisPlatform(l, entry.$2) &&
                         !shown.any(
                           (g) => g.$2.any(
                             (e) => e.$1 == entry.$1 && e.$3 == entry.$2,
@@ -637,18 +604,6 @@ class _SettingsPageState extends State<SettingsPage> {
     icon: Icons.tune_rounded,
     child: Column(
       children: [
-        if (!Platform.isAndroid)
-          _Choice<CloseAction>(
-            icon: Icons.close_rounded,
-            title: l.closeBehavior,
-            value: s.closeAction,
-            onChanged: (v) => s.update(closeAction: v),
-            options: [
-              (CloseAction.ask, l.closeAsk, null),
-              (CloseAction.tray, l.closeTray, null),
-              (CloseAction.quit, l.closeQuit, null),
-            ],
-          ),
         _Row(
           icon: Icons.visibility_outlined,
           label: l.showPublicIp,
@@ -681,45 +636,6 @@ class _SettingsPageState extends State<SettingsPage> {
               ),
             ),
           ),
-        if (Platform.isWindows || Platform.isLinux || Platform.isMacOS)
-          _Row(
-            icon: Icons.power_settings_new_rounded,
-            label: l.startOnBoot,
-            child: Switch(
-              value: s.autostart,
-              onChanged: (v) => s.update(autostart: v),
-            ),
-          ),
-        // Only with the start at sign-in: dimmed without it. Both rows are
-        // under the one condition: an `if` covers only the element after it.
-        if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) ...[
-          Opacity(
-            opacity: s.autostart ? 1 : 0.5,
-            child: _Row(
-              under: true,
-              icon: Icons.open_in_new_rounded,
-              label: l.autostartShowsWindow,
-              child: Switch(
-                value: s.autostartShowsWindow,
-                onChanged: s.autostart
-                    ? (v) => s.update(autostartShowsWindow: v)
-                    : null,
-              ),
-            ),
-          ),
-          Opacity(
-            opacity: s.autostart ? 1 : 0.5,
-            child: _Row(
-              under: true,
-              icon: Icons.link_rounded,
-              label: l.connectOnStartup,
-              child: Switch(
-                value: s.autoConnect,
-                onChanged: s.autostart ? (v) => s.update(autoConnect: v) : null,
-              ),
-            ),
-          ),
-        ],
       ],
     ),
   );
@@ -2218,7 +2134,6 @@ class _Row extends StatelessWidget {
     this.value,
     this.child,
     this.onTap,
-    this.under = false,
   });
 
   final IconData icon;
@@ -2226,10 +2141,6 @@ class _Row extends StatelessWidget {
   final String? value;
   final Widget? child;
   final VoidCallback? onTap;
-
-  /// Belongs to the row above it: set in from the start edge, so the two
-  /// read as one setting and what it can do.
-  final bool under;
 
   @override
   Widget build(BuildContext context) {
@@ -2239,21 +2150,8 @@ class _Row extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: EdgeInsetsDirectional.fromSTEB(under ? 28 : 4, 10, 4, 10),
-        margin: EdgeInsetsDirectional.only(start: under ? 10 : 0),
-        // A line down the start edge ties the row to the one it belongs to,
-        // which an indent alone leaves to the eye to guess.
-        decoration: under
-            ? BoxDecoration(
-                border: BorderDirectional(
-                  start: BorderSide(
-                    width: 2,
-                    color: theme.colorScheme.primary.withValues(alpha: 0.35),
-                  ),
-                ),
-              )
-            : null,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
         child: Row(
           children: [
             Icon(icon, color: muted),

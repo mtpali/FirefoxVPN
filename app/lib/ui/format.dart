@@ -4,8 +4,6 @@
 /// the Solar Hijri (Jalali) calendar.
 library;
 
-import 'package:intl/intl.dart';
-
 import '../l10n/app_localizations.dart';
 
 /// An email with its name hidden but for the first two letters, for
@@ -67,20 +65,14 @@ const _jalaliMonths = [
 /// A short date in the language's words and calendar ("Nov 1",
 /// "۱۰ آبان").
 String formatDate(AppLocalizations l, DateTime t) {
-  if (l.localeName == 'fa') {
-    final j = toJalali(t);
-    return '${persianDigits('${j.day}')} ${_jalaliMonths[j.month - 1]}';
-  }
-  return DateFormat.MMMd(l.localeName).format(t);
+  final j = toJalali(t);
+  return '${persianDigits('${j.day}')} ${_jalaliMonths[j.month - 1]}';
 }
 
 /// A date with the year and the time, for list updates and such.
 String formatDateTime(AppLocalizations l, DateTime t) {
-  if (l.localeName == 'fa') {
-    final j = toJalali(t);
-    return persianDigits('${j.year}/${j.month}/${j.day} ${formatTime(t)}');
-  }
-  return '${DateFormat.yMMMd(l.localeName).format(t)} ${formatTime(t)}';
+  final j = toJalali(t);
+  return persianDigits('${j.year}/${j.month}/${j.day} ${formatTime(t)}');
 }
 
 String formatTime(DateTime t) =>

@@ -13,9 +13,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get appTitle => 'VPN';
 
   @override
-  String get navOverview => 'نمای کلی';
-
-  @override
   String get navAccounts => 'حساب‌ها';
 
   @override
@@ -32,7 +29,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get waitingForAccount =>
-      'برای اتصال، در بخش حساب‌ها یک Firefox Account اضافه کنید.';
+      'برای اتصال، در بخش حساب‌ها یک حساب فایرفاکس اضافه کنید.';
 
   @override
   String get waitingForEnabledAccount =>
@@ -170,7 +167,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get noAccounts => 'هنوز حسابی نیست';
 
   @override
-  String get noAccountsHint => 'برای اتصال یک Firefox Account اضافه کنید.';
+  String get noAccountsHint => 'برای اتصال یک حساب فایرفاکس اضافه کنید.';
 
   @override
   String get delayTestFailed =>
@@ -241,25 +238,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'برای استفاده از این حساب، دوباره وارد شوید.';
 
   @override
-  String get reasonSignInConfirm =>
-      'موزیلا می‌خواهد ورود تایید شود: «ورود دوباره» را بزنید (فقط کد لازم است).';
-
-  @override
-  String reasonSignInFailed(String detail) {
-    return 'ورود خودکار ناموفق بود ($detail). دوباره وارد شوید.';
-  }
-
-  @override
-  String reasonSignInWait(String time) {
-    return 'ورود خودکار قبلی کمی بعد از کار افتاد؛ تلاش بعدی ساعت $time است.';
-  }
-
-  @override
-  String reasonSignInRetry(String detail, String time) {
-    return 'ورود خودکار کامل نشد ($detail)؛ ساعت $time دوباره تلاش می‌شود.';
-  }
-
-  @override
   String get reasonNotEntitled =>
       'موزیلا این حساب را قبول نکرد. یک بار دوباره وارد آن شوید؛ اگر باز قبول نشد، موزیلا به این حساب VPN نمی‌دهد (معمولا حساب‌هایی با ایمیل موقت) و باید حساب دیگری اضافه کنید.';
 
@@ -287,7 +265,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get signInTitle => 'ورود';
 
   @override
-  String get signInIntro => 'با Firefox Account وارد شوید.';
+  String get signInIntro => 'با حساب فایرفاکس وارد شوید.';
 
   @override
   String get email => 'ایمیل';
@@ -377,14 +355,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get signInCancelled => 'ورود لغو شد.';
 
   @override
-  String get signInNoAccount => 'هیچ Firefox Account با این ایمیل وجود ندارد.';
+  String get signInNoAccount => 'هیچ حساب فایرفاکسی با این ایمیل وجود ندارد.';
 
   @override
   String get signInNoAccountHint =>
-      'ایمیل را بررسی کنید، یا با همین ایمیل یک Firefox Account رایگان در سایت موزیلا بسازید، آن را از صندوق ایمیلتان تایید کنید و بعد اینجا اضافه‌اش کنید.';
+      'ایمیل را بررسی کنید، یا با همین ایمیل یک حساب فایرفاکس رایگان در سایت موزیلا بسازید، آن را از صندوق ایمیلتان تایید کنید و بعد اینجا اضافه‌اش کنید.';
 
   @override
-  String get createAccountButton => 'ساخت Firefox Account';
+  String get createAccountButton => 'ساخت حساب فایرفاکس';
 
   @override
   String get signInWrongPassword => 'رمز عبور اشتباه است.';
@@ -428,9 +406,6 @@ class AppLocalizationsFa extends AppLocalizations {
       'DNS جواب نداد. در تنظیمات، DNS سیستم را روشن کنید یا تنظیمات را به حالت پیش‌فرض برگردانید.';
 
   @override
-  String get coreConnecting => 'در حال اتصال به هسته…';
-
-  @override
   String get coreLost => 'ارتباط با هسته قطع شد. در حال تلاش دوباره…';
 
   @override
@@ -466,24 +441,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get sectionGeneral => 'عمومی';
-
-
-
-
-
-
-
-  @override
-  String get closeBehavior => 'هنگام بستن پنجره';
-
-  @override
-  String get closeAsk => 'هر بار بپرس';
-
-  @override
-  String get closeTray => 'پنهان شدن کنار ساعت';
-
-  @override
-  String get closeQuit => 'خروج از برنامه';
 
   @override
   String get sectionConnection => 'اتصال';
@@ -535,41 +492,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get saved => 'ذخیره شد';
 
   @override
-  String get dataFolder => 'پوشه داده';
-
-  @override
   String get openFolder => 'باز کردن پوشه';
 
   @override
-  String get unofficialNote => 'کلاینت غیررسمی. وابسته به Mozilla نیست.';
-
-  @override
-  String get closeTitle => 'پنجره بسته شود؟';
-
-  @override
-  String get closeBody =>
-      'وقتی برنامه کنار ساعت پنهان باشد، VPN وصل می‌ماند. با خروج، قطع می‌شود.';
-
-  @override
-  String get rememberChoice => 'انتخابم را به خاطر بسپار';
-
-  @override
-  String get minimizeToTray => 'پنهان شدن کنار ساعت';
-
-  @override
   String get quit => 'خروج';
-
-  @override
-  String get trayOpen => 'باز کردن';
-
-  @override
-  String get trayQuit => 'خروج';
-
-  @override
-  String get trayProxyOnly => 'فقط سرویس پروکسی';
-
-  @override
-  String get traySetSystemProxy => 'تنظیم پروکسی سیستم';
 
   @override
   String errPortInUse(String port) {
@@ -621,26 +547,14 @@ class AppLocalizationsFa extends AppLocalizations {
   String get welcomeTitle => 'راه‌اندازی VPN';
 
   @override
-  String get welcomeBody => 'کشور را برای مسیریابی انتخاب کنید. سایت‌های داخلی آن کشور مستقیماً و بدون VPN باز می‌شوند.';
+  String get welcomeBody =>
+      'کشور را برای مسیریابی انتخاب کنید. سایت‌های داخلی آن کشور مستقیماً و بدون VPN باز می‌شوند.';
 
   @override
   String get start => 'شروع';
 
   @override
-  String routingSuggestTitle(String country) {
-    return 'مسیریابی مستقیم برای $country؟';
-  }
-
-  @override
-  String routingSuggestBody(String country) {
-    return 'سایت‌ها و IP های $country مستقیم و بدون VPN باز می‌شوند. بعدا در بخش مسیریابی قابل تغییر است.';
-  }
-
-  @override
   String get yes => 'بله';
-
-  @override
-  String get notNow => 'فعلا نه';
 
   @override
   String get navServers => 'سرورها';
@@ -1167,22 +1081,10 @@ class AppLocalizationsFa extends AppLocalizations {
   String get showAppModeSwitch => 'تغییر سریع حالت VPN';
 
   @override
-  String get liveTraffic => 'سرعت لحظه‌ای';
-
-  @override
-  String get totalTraffic => 'ترافیک کل';
-
-  @override
   String get verboseLogs => 'لاگ کامل';
 
   @override
   String get webDashboard => 'داشبورد وب';
-
-  @override
-  String get webDashboardOpen => 'باز کردن';
-
-  @override
-  String get webDashboardHint => 'تنظیمات پیشرفته و ابزارهای بیشتر';
 
   @override
   String numberInvalid(int min, int max) {
@@ -1190,123 +1092,10 @@ class AppLocalizationsFa extends AppLocalizations {
   }
 
   @override
-  String get notifySwitchedTitle => 'حساب عوض شد';
-
-  @override
-  String notifySwitchedBody(String name) {
-    return 'الان از $name استفاده می‌شود.';
-  }
-
-  @override
-  String get notifySignInTitle => 'نیاز به ورود';
-
-  @override
-  String get notifySignInBody =>
-      'یکی از حساب‌ها باید در صفحه حساب‌ها دوباره وارد شود.';
-
-  @override
-  String get navAbout => 'درباره موبایل تینا';
-
-  @override
-  String get appVersionLabel => 'نسخه برنامه';
-
-  @override
-  String get coreVersionLabel => 'نسخه هسته';
-
-  @override
-  String get checkUpdates => 'بررسی به‌روزرسانی';
-
-  @override
-  String get checkingUpdates => 'در حال بررسی…';
-
-  @override
-  String get upToDate => 'آخرین نسخه را دارید.';
-
-  @override
-  String updateAvailable(String version) {
-    return 'نسخه $version منتشر شده است.';
-  }
-
-  @override
-  String updateRequired(String version) {
-    return 'لطفا به نسخه $version به‌روزرسانی کنید. این به‌روزرسانی ضروری است.';
-  }
+  String get navAbout => 'موبایل تینا';
 
   @override
   String get download => 'دانلود';
-
-  @override
-  String updateCheckFailed(String error) {
-    return 'بررسی به‌روزرسانی ممکن نشد: $error';
-  }
-
-  @override
-  String get updateCheckNoNetwork =>
-      'اتصال به GitHub برقرار نشد. اتصال اینترنت را بررسی کنید و دوباره امتحان کنید.';
-
-  @override
-  String get updateNow => 'به‌روزرسانی';
-
-  @override
-  String updateDownloading(String version) {
-    return 'در حال دانلود نسخه $version…';
-  }
-
-  @override
-  String updateReady(String version) {
-    return 'نسخه $version آماده نصب است.';
-  }
-
-  @override
-  String updateInstalling(String version) {
-    return 'در حال نصب نسخه $version؛ برنامه بسته و دوباره باز می‌شود.';
-  }
-
-  @override
-  String updateFailed(String version) {
-    return 'به‌روزرسانی به نسخه $version انجام نشد.';
-  }
-
-  @override
-  String updateDone(String version) {
-    return 'برنامه به نسخه $version به‌روز شد.';
-  }
-
-  @override
-  String updateRolledBack(String version) {
-    return 'به‌روزرسانی به نسخه $version کامل نشد و برنامه به نسخه قبلی برگشت.';
-  }
-
-  @override
-  String updateDenied(String version) {
-    return 'سیستم اجازه نداد برنامه فایل‌هایش را عوض کند و نسخه $version نصب نشد. آن را دانلود کنید و دستی نصب کنید.';
-  }
-
-  @override
-  String updateDeniedMac(String version) {
-    return 'macOS اجازه نداد برنامه خودش را به نسخه $version به‌روز کند. در System Settings › Privacy & Security › App Management به VPN اجازه دهید، یا نسخه جدید را دانلود کنید.';
-  }
-
-  @override
-  String get repoNotSet => 'آدرس مخزن گیت‌هاب هنوز تنظیم نشده است.';
-
-  @override
-  String get sourceCode => 'کد منبع';
-
-  @override
-  String get tapToConnect => 'برای اتصال کلیک کنید';
-
-  @override
-  String get tapToDisconnect => 'برای قطع اتصال کلیک کنید';
-
-  @override
-  String get startOnBoot => 'اجرا با روشن شدن سیستم';
-
-  @override
-  String get connectOnStartup => 'اتصال خودکار هنگام روشن شدن';
-
-  @override
-  String get autostartShowsWindow => 'نمایش پنجره برنامه';
 
   @override
   String get proxyServiceActive => 'سرویس پروکسی فعال';
@@ -1742,9 +1531,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tunInstallAgain => 'نصب دوباره';
 
   @override
-  String get trayTunMode => 'حالت TUN (همه برنامه‌ها)';
-
-  @override
   String get removeTunService => 'حذف سرویس TUN';
 
   @override
@@ -1758,8 +1544,7 @@ class AppLocalizationsFa extends AppLocalizations {
   String get tunInstallPrompt => 'برای حالت TUN، سرویس VPN باید نصب شود.';
 
   @override
-  String get tunRemovePrompt =>
-      'برای حذف حالت TUN، سرویس VPN باید حذف شود.';
+  String get tunRemovePrompt => 'برای حذف حالت TUN، سرویس VPN باید حذف شود.';
 
   @override
   String tunRemoveFailed(String error) {
@@ -1919,9 +1704,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get warpUnavailable => 'WARP در این نسخه نیست.';
-
-  @override
-  String get warpServer => 'سرور WARP';
 
   @override
   String get warpSitesSee => 'کشوری که سایت‌ها می‌بینند';

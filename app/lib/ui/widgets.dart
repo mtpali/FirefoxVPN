@@ -9,7 +9,6 @@ import '../l10n/app_localizations.dart';
 import '../platform.dart';
 import 'country_names.dart';
 import 'format.dart';
-import 'local_country_names.dart';
 
 /// Where a Firefox Account is made: Mozilla's site.
 const firefoxAccountSignUpUrl = 'https://accounts.firefox.com/';
@@ -151,7 +150,7 @@ String locationName(AppLocalizations l, String code, String name) =>
     ? l.recommendedLocation
     : countryName(l, code, name);
 
-/// The phone home's colors: a deep navy night and the state's light.
+/// The phone home's colors: OLED black and status colors.
 abstract final class Midnight {
   static const top = Color(0xFF000000);
   static const bottom = Color(0xFF000000);
@@ -162,18 +161,9 @@ abstract final class Midnight {
   static const muted = Color(0xFFADB8BE);
 }
 
-/// A country's name in the app's language; in English (and for a country
-/// without a translation) the server list's name [name], else the English
-/// name of its code, else the code. A [name] that is only the code (the core
-/// sends the code when the server list does not name the country) counts as
-/// no name.
-String countryName(AppLocalizations l, String code, [String name = '']) {
-  final upper = code.toUpperCase();
-  final local = localCountryNames[l.localeName]?[upper];
-  if (local != null) return local;
-  final named = name.isNotEmpty && name.toUpperCase() != upper;
-  return named ? name : countryNames[upper] ?? code;
-}
+/// Use the server's name only for unknown region codes.
+String countryName(AppLocalizations l, String code, [String name = '']) =>
+    countryNames[code.toUpperCase()] ?? (name.isEmpty ? code : name);
 
 /// A key that sorts names the way people of [language] expect, which
 /// String.compareTo (code units) does not: accented Latin letters next to

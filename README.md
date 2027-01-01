@@ -27,7 +27,7 @@
 cd app
 flutter pub get
 flutter analyze lib test
-flutter test test/vpn_test.dart
+flutter test
 ```
 
 <div dir="rtl">

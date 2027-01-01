@@ -282,15 +282,11 @@ class _SettingsListState extends State<_SettingsList> {
         : [
             for (final entry in settingsIndex(l))
               if (foldForSearch(entry.$2).contains(_query) &&
-                  offered.contains(entry.$1) &&
-                  settingOnThisPlatform(l, entry.$2))
+                  offered.contains(entry.$1))
                 entry,
           ];
     final groups = [
       ?group(l.sectionGeneral, [
-        // Language and theme first, what someone looks for before anything
-        // else, with which country and account; then how the traffic goes,
-        // what helps when Mozilla is blocked, and the app itself.
         section(SettingsSection.general, Icons.tune_rounded, l.sectionGeneral),
         row(Icons.public_rounded, l.navServers, onOpenServers),
         row(Icons.people_outline_rounded, l.navAccounts, onOpenAccounts),

@@ -3,24 +3,17 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 
-/// What the window's close button does.
-enum CloseAction { ask, tray, quit }
-
 /// How a new account signs in: with the email and password form or through
 /// the in-app browser on supported platforms.
 enum SignInMethod { api, browser }
 
-/// The app's own preferences (language, theme, close button), kept in
+/// The app's own Android preferences, kept in
 /// `app-settings.json` in the data folder beside the core's files. The VPN
 /// settings belong to the core.
 class AppSettings extends ChangeNotifier {
   AppSettings({this.file});
 
   final File? file;
-
-  String get language => 'fa';
-  ThemeMode get themeMode => ThemeMode.dark;
-  CloseAction closeAction = CloseAction.ask;
 
   /// True until the user finished the welcome page.
   bool firstRun = false;
@@ -46,53 +39,8 @@ class AppSettings extends ChangeNotifier {
   /// for a day after.
   DateTime? lowQuotaDismissedAt;
 
-  /// The newer version whose notice the user closed, and when: it stays
-  /// away for [updateNoticeSnooze], a later version shows at once
-  /// (updateNoticeHidden).
-  String dismissedUpdate = '';
-  DateTime? dismissedUpdateAt;
-
-  /// How long a closed update notice stays away before it reminds again.
-  static const updateNoticeSnooze = Duration(days: 3);
-
-  /// Whether the notice of [version] stays away now: the user closed it
-  /// less than [updateNoticeSnooze] ago. A required update always shows,
-  /// and so does a version newer than the one closed.
-  bool updateNoticeHidden(String version, bool mandatory, {DateTime? now}) {
-    final at = dismissedUpdateAt;
-    return !mandatory &&
-        version == dismissedUpdate &&
-        at != null &&
-        (now ?? DateTime.now()).difference(at) < updateNoticeSnooze;
-  }
-
-  /// The last successful look for a newer version, and the newer version it
-  /// found ("" for none) with its page, so the notice outlasts a restart.
-  DateTime? updateCheckedAt;
-
-  /// The app version that made that look: a version just installed looks
-  /// again soon, not a day after the one before it looked.
-  String updateCheckedBy = '';
-  String updateVersion = '';
-  String updateUrl = '';
-  Map<String, Object?> updateDetails = const {};
-  List<Map<String, Object?>> announcementCache = const [];
-  Map<String, int> announcementSeen = const {};
-  Map<String, int> announcementAcknowledged = const {};
   Future<void> _saveTail = Future.value();
   bool _saveQueued = false;
-
-  /// Starts the app in the tray when the user signs in to Windows; on
-  /// unless the user turned it off.
-  bool autostart = true;
-
-  /// Whether a start with the computer ([autostart]) opens the window, or
-  /// waits in the tray as it always has.
-  bool autostartShowsWindow = false;
-
-  /// Connects by itself when started with the computer ([autostart]); off
-  /// until the user turns it on. The core decides how (Daemon.AutoConnect).
-  bool autoConnect = false;
 
   /// The home page's card when TUN mode refused a program's call or game
   /// (UDP); on unless the user turned it off.
@@ -102,8 +50,6 @@ class AppSettings extends ChangeNotifier {
   /// at first all but the time, the destination, the rule, and the
   /// protocol. Kept in this file.
   Set<String> hiddenConnectionColumns = {'inbound', 'traffic', 'duration'};
-
-  static const supportedLanguages = ['fa'];
 
   /// The core's routing regions (`routing.region`); empty is none.
   static const regions = ['ir', 'cn', 'ru', 'af', 'tr', 'id', 'br', ''];
@@ -148,48 +94,16 @@ class AppSettings extends ChangeNotifier {
     try {
       final j = jsonDecode(raw);
       if (j is Map<String, Object?>) {
-        s.closeAction =
-            CloseAction.values.asNameMap()[j['close']] ?? CloseAction.ask;
         s.firstRun = j['welcome_done'] != true;
         s.showPublicIp = j['show_public_ip'] == true;
         s.showAppModeSwitch = j['show_app_mode_switch'] == true;
         s.signInMethod =
             SignInMethod.values.asNameMap()[j['signin_method']] ??
             s.signInMethod;
-        if (j['dismissed_update'] case final String v) s.dismissedUpdate = v;
-        if (j['dismissed_update_at'] case final String v) {
-          s.dismissedUpdateAt = DateTime.tryParse(v);
-        }
-        if (j['update_version'] case final String v) s.updateVersion = v;
-        if (j['update_url'] case final String v) s.updateUrl = v;
-        if (j['update_details'] case final Map<String, Object?> v) {
-          s.updateDetails = v;
-        }
-        if (j['announcement_cache'] case final List<Object?> v) {
-          s.announcementCache = v.whereType<Map<String, Object?>>().toList();
-        }
-        Map<String, int> history(Object? v) => v is Map<String, Object?>
-            ? {
-                for (final e in v.entries)
-                  if (e.value is int) e.key: e.value! as int,
-              }
-            : {};
-        s.announcementSeen = history(j['announcement_seen']);
-        s.announcementAcknowledged = history(j['announcement_acknowledged']);
-        s.updateCheckedAt = switch (j['update_checked_at']) {
-          final String t => DateTime.tryParse(t),
-          _ => null,
-        };
-        s.updateCheckedBy = j['update_checked_by'] is String
-            ? j['update_checked_by'] as String
-            : '';
         s.lowQuotaDismissedAt = switch (j['low_quota_dismissed_at']) {
           final String t => DateTime.tryParse(t),
           _ => null,
         };
-        s.autostart = j['autostart'] != false;
-        s.autostartShowsWindow = j['autostart_shows_window'] == true;
-        s.autoConnect = j['auto_connect'] == true;
         s.udpNotice = j['udp_notice'] != false;
         if (j['hidden_connection_columns'] case final List<Object?> v) {
           s.hiddenConnectionColumns = {...v.whereType<String>()};
@@ -197,62 +111,27 @@ class AppSettings extends ChangeNotifier {
       }
     } on FormatException {
       // A broken (torn) file: defaults, rewritten on the next change.
-      // Preserve an explicit autostart-off the torn text still carries:
-      // the default is on, and corruption must not turn it back on.
-      if (RegExp(r'"autostart"\s*:\s*false').hasMatch(raw)) {
-        s.autostart = false;
-      }
     }
     return s;
   }
 
   void update({
-    CloseAction? closeAction,
     SignInMethod? signInMethod,
     bool? firstRun,
     bool? showPublicIp,
     bool? showAppModeSwitch,
     DateTime? lowQuotaDismissedAt,
-    String? dismissedUpdate,
-    DateTime? dismissedUpdateAt,
-    DateTime? updateCheckedAt,
-    String? updateCheckedBy,
-    String? updateVersion,
-    String? updateUrl,
-    Map<String, Object?>? updateDetails,
-    List<Map<String, Object?>>? announcementCache,
-    Map<String, int>? announcementSeen,
-    Map<String, int>? announcementAcknowledged,
-    bool? autostart,
-    bool? autostartShowsWindow,
-    bool? autoConnect,
     bool? udpNotice,
     Set<String>? hiddenConnectionColumns,
   }) {
     this.hiddenConnectionColumns =
         hiddenConnectionColumns ?? this.hiddenConnectionColumns;
     this.udpNotice = udpNotice ?? this.udpNotice;
-    this.autostart = autostart ?? this.autostart;
-    this.autostartShowsWindow =
-        autostartShowsWindow ?? this.autostartShowsWindow;
-    this.autoConnect = autoConnect ?? this.autoConnect;
     this.showPublicIp = showPublicIp ?? this.showPublicIp;
     this.showAppModeSwitch = showAppModeSwitch ?? this.showAppModeSwitch;
     this.lowQuotaDismissedAt = lowQuotaDismissedAt ?? this.lowQuotaDismissedAt;
-    this.dismissedUpdate = dismissedUpdate ?? this.dismissedUpdate;
-    this.dismissedUpdateAt = dismissedUpdateAt ?? this.dismissedUpdateAt;
-    this.updateCheckedAt = updateCheckedAt ?? this.updateCheckedAt;
-    this.updateCheckedBy = updateCheckedBy ?? this.updateCheckedBy;
-    this.updateVersion = updateVersion ?? this.updateVersion;
-    this.updateUrl = updateUrl ?? this.updateUrl;
-    this.updateDetails = updateDetails ?? this.updateDetails;
-    this.announcementCache = announcementCache ?? this.announcementCache;
-    this.announcementSeen = announcementSeen ?? this.announcementSeen;
-    this.announcementAcknowledged =
-        announcementAcknowledged ?? this.announcementAcknowledged;
     this.firstRun = firstRun ?? this.firstRun;
 
-    this.closeAction = closeAction ?? this.closeAction;
     this.signInMethod = signInMethod ?? this.signInMethod;
     notifyListeners();
     _queueSave();
@@ -281,30 +160,12 @@ class AppSettings extends ChangeNotifier {
     if (f == null) return;
     try {
       await f.parent.create(recursive: true);
-      // Unencodable values (a future core's new shape in the caches)
-      // become null instead of failing the whole save.
-      final data = JsonEncoder.withIndent('  ', (_) => null).convert({
-        'language': language,
-        'theme': themeMode.name,
-        'close': closeAction.name,
+      final data = jsonEncode({
         'signin_method': signInMethod.name,
         'welcome_done': !firstRun,
         'show_public_ip': showPublicIp,
         'show_app_mode_switch': showAppModeSwitch,
         'low_quota_dismissed_at': lowQuotaDismissedAt?.toIso8601String(),
-        'dismissed_update': dismissedUpdate,
-        'dismissed_update_at': dismissedUpdateAt?.toIso8601String(),
-        'update_checked_at': updateCheckedAt?.toIso8601String(),
-        'update_checked_by': updateCheckedBy,
-        'update_version': updateVersion,
-        'update_url': updateUrl,
-        'update_details': updateDetails,
-        'announcement_cache': announcementCache,
-        'announcement_seen': announcementSeen,
-        'announcement_acknowledged': announcementAcknowledged,
-        'autostart': autostart,
-        'autostart_shows_window': autostartShowsWindow,
-        'auto_connect': autoConnect,
         'udp_notice': udpNotice,
         'hidden_connection_columns': hiddenConnectionColumns.toList(),
       });

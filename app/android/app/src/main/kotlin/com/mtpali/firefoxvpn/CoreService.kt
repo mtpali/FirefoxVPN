@@ -435,14 +435,14 @@ class CoreService : VpnService() {
     }
 
     /**
-     * The VPN's notification: the flag and name (in the phone's language) of
+     * The VPN's notification: the flag and name (in Persian) of
      * the country [code] the traffic leaves from, or "Connecting…" while it
      * is unknown; a Stop action.
      */
     private fun notification(code: String): Notification {
         val state = when {
             code == NO_NETWORK -> getString(R.string.notification_no_network)
-            code.length == 2 -> "${flag(code)}  ${Locale.Builder().setRegion(code).build().displayCountry}"
+            code.length == 2 -> "${flag(code)}  ${Locale.Builder().setRegion(code).build().getDisplayCountry(Locale.forLanguageTag("fa"))}"
             else -> getString(R.string.notification_connecting)
         }
         // The speed beside the place, on the line shown when collapsed; the
