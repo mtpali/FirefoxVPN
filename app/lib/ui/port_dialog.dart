@@ -39,7 +39,7 @@ class _PortDialogState extends State<_PortDialog> {
   /// The taken port, or the current one when changing it.
   int get _takenPort {
     final given = widget.current ?? widget.taken ?? '';
-    return portOf(given) ?? int.tryParse(given) ?? 10810;
+    return portOf(given) ?? int.tryParse(given) ?? defaultProxyPort;
   }
 
   @override

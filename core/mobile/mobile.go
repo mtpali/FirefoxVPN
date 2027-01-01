@@ -285,7 +285,7 @@ func ExitCountry() string {
 }
 
 // ProxyAddress is where apps on this phone reach the proxy, such as
-// 127.0.0.1:10810 (Daemon.ProxyEndpoint); "" when the core does not run or
+// 127.0.0.1:8080 (Daemon.ProxyEndpoint); "" when the core does not run or
 // its proxy does not listen (off, waiting, failed, restarting).
 // The notification shows it in proxy mode.
 func ProxyAddress() string {
@@ -306,6 +306,11 @@ func prepareMobileConfig(path string) error {
 	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
 		cfg := config.Default() // RegionIran, its rules and matching Geo sources.
 		cfg.Routing.Enabled = true
+		// LAN access is a new-profile default only for the public proxy.
+		// The dashboard and VPN's internal listener stay private.
+		// Binding to 192.168.43.1 alone would fail before the hotspot
+		// starts or if Android assigns a different gateway.
+		cfg.Proxy.Listen = "0.0.0.0:8080"
 		cfg.Proxy.IdleSleep = 0
 		return config.Save(path, cfg)
 	} else if err != nil {

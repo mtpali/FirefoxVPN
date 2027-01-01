@@ -1,9 +1,11 @@
 import 'dart:io';
 
+const defaultProxyPort = 8080;
+
 /// Ports the user may choose: above the privileged range.
 bool validPort(int port) => port >= 1024 && port <= 65535;
 
-/// The port of a listen address such as `127.0.0.1:10810`; null without one.
+/// The port of a listen address such as `127.0.0.1:8080`; null without one.
 int? portOf(String listen) {
   final colon = listen.lastIndexOf(':');
   return colon < 0 ? null : int.tryParse(listen.substring(colon + 1));

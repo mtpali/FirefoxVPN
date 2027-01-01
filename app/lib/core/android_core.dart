@@ -124,9 +124,24 @@ class AndroidCore {
   /// A Quick Settings long-press returns the existing UI to Home.
   static final homeRequests = ValueNotifier<int>(0);
 
+  static final hotspot = ValueNotifier<String>('off');
+
+  static Future<void> readHotspot() async {
+    hotspot.value = await _channel.invokeMethod<String>('vpnHotspot') ?? 'off';
+  }
+
+  static Future<void> shareHotspot(bool on) async {
+    hotspot.value =
+        await _channel.invokeMethod<String>('setVpnHotspot', {'on': on}) ??
+        'off';
+  }
+
   static void listenForHomeRequests() {
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'openHome') homeRequests.value++;
+      if (call.method == 'hotspotChanged' && call.arguments is String) {
+        hotspot.value = call.arguments as String;
+      }
     });
   }
 

@@ -150,7 +150,6 @@ List<(SettingsSection, String)> settingsIndex(AppLocalizations l) => [
 
   (SettingsSection.connection, l.connectionMode),
   (SettingsSection.connection, l.ipVersion),
-  (SettingsSection.connection, l.listenAddress),
   (SettingsSection.connection, l.localProxy),
   (SettingsSection.connection, l.proxyLogin),
   (SettingsSection.connection, l.proxyPort),
@@ -646,7 +645,6 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _connection(AppLocalizations l) {
     final status = _core.status;
     final proxyListen = _str(['proxy', 'listen']);
-    final port = portOf(proxyListen) ?? 10810;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -782,25 +780,6 @@ class _SettingsPageState extends State<SettingsPage> {
                 label: l.proxyPort,
                 listen: proxyListen,
                 onChange: () => _changePort(proxyListen, _core.setProxyPort),
-              ),
-              // Who may connect: this device only, or other devices too (all
-              // interfaces). A login is optional either way; the core warns
-              // in its log when the proxy is open to the network without one.
-              _Choice<bool>(
-                icon: Icons.share_outlined,
-                title: l.listenAddress,
-                value: sharedWithLan(proxyListen),
-                onChanged: _saving
-                    ? null
-                    : (all) => _save({
-                        ['proxy', 'listen']: all
-                            ? '0.0.0.0:$port'
-                            : '127.0.0.1:$port',
-                      }),
-                options: [
-                  (false, l.listenLocal, null),
-                  (true, l.listenAll, null),
-                ],
               ),
               _Expand(
                 icon: Icons.key_outlined,

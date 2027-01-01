@@ -814,7 +814,7 @@ class _PhoneHome extends StatelessWidget {
                     child: _HomePill(
                       palette: p,
                       child: Text(
-                        '${l.modeProxyOnly} ${ltr('127.0.0.1:${portOf(proxy.listen) ?? 10810}')}',
+                        '${l.modeProxyOnly} ${ltr('127.0.0.1:${portOf(proxy.listen) ?? defaultProxyPort}')}',
                         style: theme.textTheme.labelLarge?.copyWith(
                           color: p.muted,
                         ),
@@ -884,7 +884,11 @@ class _PhoneHome extends StatelessWidget {
                   !canSwitch &&
                   sharedWithLan(proxy.listen)) ...[
                 const SizedBox(height: 10),
-                Center(child: _LanChip(port: portOf(proxy.listen) ?? 10810)),
+                Center(
+                  child: _LanChip(
+                    port: portOf(proxy.listen) ?? defaultProxyPort,
+                  ),
+                ),
               ],
               const SizedBox(height: 16),
             ],
@@ -912,7 +916,7 @@ class _PhoneHome extends StatelessWidget {
                     final port =
                         portOf(proxy?.listen ?? '') ??
                         portOf(status.state.address) ??
-                        10810;
+                        defaultProxyPort;
                     return Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [

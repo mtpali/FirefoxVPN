@@ -24,24 +24,49 @@ Future<bool> openUrl(String url) async {
 bool sharedWithLan(String listen) =>
     listen.startsWith('0.0.0.0:') || listen.startsWith('[::]:');
 
-/// This device's IPv4 address on the local network, or null: Wi-Fi and
-/// Ethernet first, since a phone's mobile data has private addresses too.
+const preferredHotspotIp = '192.168.43.1';
+
+/// Pick only assigned addresses. Never advertise the VPN or mobile uplink.
+String? selectLanAddress(Iterable<(String, String)> addresses) {
+  String? best;
+  int bestRank = 3;
+  for (final (device, ip) in addresses) {
+    final name = device.toLowerCase();
+    if (const [
+          'tun',
+          'rmnet',
+          'ccmni',
+          'v4-',
+          'wg',
+          'dummy',
+          'p2p',
+          'clat',
+        ].any(name.startsWith) ||
+        !isPrivateIPv4(ip)) {
+      continue;
+    }
+    if (ip == preferredHotspotIp) return ip;
+    final rank = const ['ap', 'swlan', 'softap'].any(name.startsWith)
+        ? 0
+        : const ['wlan', 'eth', 'wi-fi', 'en'].any(name.startsWith)
+        ? 1
+        : 2;
+    if (rank < bestRank) {
+      bestRank = rank;
+      best = ip;
+    }
+  }
+  return best;
+}
+
 Future<String?> lanAddress() async {
   try {
-    final found = <(int, String)>[];
-    for (final i in await NetworkInterface.list(
+    final interfaces = await NetworkInterface.list(
       type: InternetAddressType.IPv4,
-    )) {
-      final name = i.name.toLowerCase();
-      final rank = ['wlan', 'eth', 'ap', 'wi-fi', 'en'].any(name.startsWith)
-          ? 0
-          : 1;
-      for (final a in i.addresses) {
-        if (isPrivateIPv4(a.address)) found.add((rank, a.address));
-      }
-    }
-    found.sort((a, b) => a.$1.compareTo(b.$1));
-    return found.firstOrNull?.$2;
+    );
+    return selectLanAddress(
+      interfaces.expand((i) => i.addresses.map((a) => (i.name, a.address))),
+    );
   } on SocketException {
     return null;
   }

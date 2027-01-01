@@ -8,6 +8,21 @@ void main() {
     expect(sharedWithLan('127.0.0.1:10810'), isFalse);
   });
 
+  test('prefer the requested gateway only if assigned to a LAN interface', () {
+    const choices = [
+      ('tun0', '172.19.0.1'),
+      ('rmnet0', '10.0.0.2'),
+      ('wlan0', '192.168.0.11'),
+      ('ap0', '192.168.85.19'),
+    ];
+    expect(selectLanAddress(choices.take(2)), isNull);
+    expect(selectLanAddress(choices), '192.168.85.19');
+    expect(
+      selectLanAddress([...choices, ('wlan1', '192.168.43.1')]),
+      '192.168.43.1',
+    );
+  });
+
   test('private IPv4 addresses', () {
     for (final ip in [
       '10.0.0.2',

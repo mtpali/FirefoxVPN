@@ -15,6 +15,7 @@ import 'overview_page.dart';
 import 'reset_settings.dart';
 import 'servers_page.dart';
 import 'settings_page.dart';
+import 'sharing.dart';
 import 'widgets.dart';
 
 /// The phone layout: two tabs, Home and Settings, as phone apps have. The
@@ -285,6 +286,14 @@ class _SettingsListState extends State<_SettingsList> {
                   offered.contains(entry.$1))
                 entry,
           ];
+    final sharing = <Widget>[
+      if (matches(hotspotTitle) || matches('hotspot root روت وای فای'))
+        const HotspotTile(),
+      if (matches(proxyShareTitle) ||
+          matches('proxy lan') ||
+          matches(l.listenAddress))
+        ProxyShareTile(core: core),
+    ];
     final groups = [
       ?group(l.sectionGeneral, [
         section(SettingsSection.general, Icons.tune_rounded, l.sectionGeneral),
@@ -358,6 +367,21 @@ class _SettingsListState extends State<_SettingsList> {
       padding: pagePadding(context),
       children: [
         PageTitle(l.settingsTitle),
+        if (sharing.isNotEmpty) ...[
+          Card(
+            margin: const EdgeInsets.only(bottom: 12),
+            clipBehavior: Clip.hardEdge,
+            child: Column(
+              children: [
+                sharing.first,
+                if (sharing.length > 1) ...[
+                  const Divider(height: 1, indent: 16, endIndent: 16),
+                  sharing.last,
+                ],
+              ],
+            ),
+          ),
+        ],
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: TextField(
@@ -390,7 +414,7 @@ class _SettingsListState extends State<_SettingsList> {
             ),
           ),
         ),
-        if (groups.isEmpty && hits.isEmpty)
+        if (groups.isEmpty && hits.isEmpty && sharing.isEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 32),
             child: Text(

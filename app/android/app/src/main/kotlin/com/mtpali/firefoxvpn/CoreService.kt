@@ -92,6 +92,7 @@ class CoreService : VpnService() {
                 mobile.Mobile.running() -> mobile.Mobile.exitCountry()
                 else -> ""
             }
+            VpnHotspot.tick()
             connected = on && code.length == 2
             ConnectWidget.updateAll(this@CoreService)
             // Proxy mode names the address apps connect to; the VPN needs none.
@@ -312,6 +313,7 @@ class CoreService : VpnService() {
 
     /** Sets up the VPN interface and runs the tunnel to the core on its device. */
     private fun startTunnel(): Boolean {
+        VpnHotspot.tunnelChanged(false)
         if (prepare(this) != null) {
             // No permission (revoked since): the app asks again.
             Log.w(TAG, "the VPN has no permission")
@@ -338,6 +340,7 @@ class CoreService : VpnService() {
                 Log.e(TAG, "the VPN's tunnel did not start")
                 return false
             }
+            VpnHotspot.tunnelChanged(true)
             tunnelUpAt = System.currentTimeMillis()
             true
         } catch (e: Throwable) { // An Error too: the native library may not load.
@@ -714,6 +717,7 @@ class CoreService : VpnService() {
 
         /** Ends the VPN's tunnel and its device, and the core's side of it. */
         private fun stopTunnel() {
+            VpnHotspot.tunnelChanged(false)
             Tun2Socks.stop()
             mobile.Mobile.stopTun()
         }

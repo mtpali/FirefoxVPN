@@ -36,6 +36,9 @@ import io.flutter.plugin.common.MethodChannel.Result
  */
 class MainActivity : FlutterActivity() {
     private var androidChannel: MethodChannel? = null
+    private val hotspotListener: (String) -> Unit = { state ->
+        androidChannel?.invokeMethod("hotspotChanged", state)
+    }
     /** Waits for the user's answer to the VPN permission. */
     private var pendingOn: Result? = null
     // A backup waiting for the place the user picks to save it.
@@ -103,8 +106,11 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app/android")
         androidChannel = channel
+        VpnHotspot.listener = hotspotListener
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
+                "vpnHotspot" -> result.success(VpnHotspot.state)
+                "setVpnHotspot" -> result.success(VpnHotspot.set(this, call.argument<Boolean>("on") == true))
                 "dataDir" -> result.success(CoreService.dataDir(this).absolutePath)
                 "startCore" -> result.success(CoreService.startCore(this, on = false))
                 "dashboardAddress" -> result.success(mobile.Mobile.dashboardAddress())
@@ -432,6 +438,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        if (VpnHotspot.listener === hotspotListener) VpnHotspot.listener = null
+        androidChannel = null
         // Off, nothing needs the core once the UI is gone.
         if (isFinishing && !CoreService.on) CoreService.stopCore()
         super.onDestroy()

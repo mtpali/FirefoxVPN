@@ -72,3 +72,31 @@ func TestPhoneIranRoutingOnFirstRunOnly(t *testing.T) {
 		t.Fatal("overrode disabled routing")
 	}
 }
+
+func TestPhoneProxySharedByDefault(t *testing.T) {
+	path := filepath.Join(t.TempDir(), config.FileName)
+	load := func() config.Config {
+		t.Helper()
+		if err := prepareMobileConfig(path); err != nil {
+			t.Fatal(err)
+		}
+		cfg, _, err := config.Load(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return cfg
+	}
+	cfg := load()
+	if cfg.Proxy.Listen != "0.0.0.0:8080" || cfg.Dashboard.Listen != config.DefaultDashboardListen {
+		t.Fatal("wrong listener scope")
+	}
+	cfg.Proxy.Listen = "127.0.0.1:10900"
+	cfg.Proxy.Username, cfg.Proxy.Password = "test", "example"
+	if err := config.Save(path, cfg); err != nil {
+		t.Fatal(err)
+	}
+	next := load()
+	if next.Proxy.Listen != cfg.Proxy.Listen || next.Proxy.Username != cfg.Proxy.Username || next.Proxy.Password != cfg.Proxy.Password {
+		t.Fatal("did not preserve local-only access, port and login")
+	}
+}
