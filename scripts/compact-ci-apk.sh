@@ -6,11 +6,8 @@ apk="$1"
 if [[ -f app/android/key.properties ]]; then exit 0; fi
 sdk="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
 align="$(dirname "$sdk")/zipalign"
-key="${ANDROID_USER_HOME:-$HOME/.android}/debug.keystore"
-if [[ ! -f "$key" ]]; then
-  echo "No CI test key found, keeping the APK as built."
-  exit 0
-fi
+key="${VPN_TEST_KEY:?Missing CI signing key}"
+test -f "$key"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 "$align" -f -z -P 16 4 "$apk" "$work/aligned.apk"

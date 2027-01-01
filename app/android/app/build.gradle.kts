@@ -69,6 +69,17 @@ android {
     }
 
     signingConfigs {
+        // CI needs the same disposable test key before and after compression.
+        // Never change a release-key build or the local Android Studio key.
+        val testKey = System.getenv("VPN_TEST_KEY")
+        if (releaseKey.isEmpty && !testKey.isNullOrBlank()) {
+            getByName("debug") {
+                storeFile = file(testKey)
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
         create("release") {
             if (!releaseKey.isEmpty) {
                 storeFile = file(releaseKey.getProperty("storeFile"))

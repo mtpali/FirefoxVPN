@@ -50,6 +50,14 @@ jobs:
         uses: ./.github/actions/warp-engine
         with:
           platforms: android-armeabi-v7a.tar.gz=android-armeabi-v7a
+      - name: Prepare disposable CI signing key
+        if: ${{ hashFiles('app/android/key.properties') == '' }}
+        run: |
+          key="$RUNNER_TEMP/vpn-ci.jks"
+          keytool -genkeypair -keystore "$key" -storetype JKS -storepass android \
+            -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          echo "VPN_TEST_KEY=$key" >> "$GITHUB_ENV"
       - name: Build ARMv7 APK
         run: |
           v=$(awk '/^version:/{split($2,a,"[+]"); print a[1]}' app/pubspec.yaml)
