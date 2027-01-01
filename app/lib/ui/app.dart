@@ -31,25 +31,40 @@ class _InstantPages extends PageTransitionsBuilder {
 }
 
 ThemeData _buildOledTheme() {
-  final scheme =
-      ColorScheme.fromSeed(
-        seedColor: const Color(0xFF61E7C3),
-        brightness: Brightness.dark,
-      ).copyWith(
-        primary: const Color(0xFF61E7C3),
-        onPrimary: const Color(0xFF00291F),
-        surface: Colors.black,
-        surfaceDim: Colors.black,
-        surfaceContainerLowest: Colors.black,
-        surfaceContainerLow: const Color(0xFF0D1111),
-        surfaceContainer: const Color(0xFF121717),
-        surfaceContainerHigh: const Color(0xFF191F1F),
-        surfaceContainerHighest: const Color(0xFF202828),
-        onSurface: const Color(0xFFF3F8F7),
-        onSurfaceVariant: const Color(0xFFB2BFBD),
-        outlineVariant: const Color(0xFF283330),
-        surfaceTint: Colors.transparent,
-      );
+  const scheme = ColorScheme.dark(
+    primary: Colors.white,
+    onPrimary: Colors.black,
+    primaryContainer: Color(0xFF252525),
+    onPrimaryContainer: Colors.white,
+    secondary: Color(0xFFCDCDCD),
+    onSecondary: Colors.black,
+    secondaryContainer: Color(0xFF232323),
+    onSecondaryContainer: Colors.white,
+    tertiary: Color(0xFFBDBDBD),
+    onTertiary: Colors.black,
+    tertiaryContainer: Color(0xFF202020),
+    onTertiaryContainer: Colors.white,
+    error: Colors.white,
+    onError: Colors.black,
+    errorContainer: Color(0xFF313131),
+    onErrorContainer: Colors.white,
+    surface: Colors.black,
+    surfaceDim: Colors.black,
+    surfaceBright: Color(0xFF272727),
+    surfaceContainerLowest: Colors.black,
+    surfaceContainerLow: Color(0xFF0D0D0D),
+    surfaceContainer: Color(0xFF141414),
+    surfaceContainerHigh: Color(0xFF1C1C1C),
+    surfaceContainerHighest: Color(0xFF262626),
+    onSurface: Color(0xFFF5F5F5),
+    onSurfaceVariant: Color(0xFFBDBDBD),
+    outline: Color(0xFF909090),
+    outlineVariant: Color(0xFF303030),
+    surfaceTint: Colors.transparent,
+    inverseSurface: Color(0xFFEDEDED),
+    onInverseSurface: Colors.black,
+    inversePrimary: Color(0xFF191919),
+  );
   return ThemeData(
     colorScheme: scheme,
     brightness: Brightness.dark,
@@ -57,6 +72,11 @@ ThemeData _buildOledTheme() {
     scaffoldBackgroundColor: Colors.black,
     canvasColor: Colors.black,
     splashFactory: NoSplash.splashFactory,
+    textSelectionTheme: const TextSelectionThemeData(
+      cursorColor: Colors.white,
+      selectionColor: Color(0x557F7F7F),
+      selectionHandleColor: Colors.white,
+    ),
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {TargetPlatform.android: _InstantPages()},
     ),
@@ -69,7 +89,7 @@ ThemeData _buildOledTheme() {
     navigationBarTheme: const NavigationBarThemeData(
       backgroundColor: Colors.black,
       elevation: 0,
-      indicatorColor: Color(0xFF11392F),
+      indicatorColor: Color(0xFF292929),
       height: 68,
     ),
     cardTheme: CardThemeData(

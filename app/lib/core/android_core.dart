@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../app_settings.dart';
 import 'core_api.dart';
 
 /// An app installed on the phone.
@@ -135,29 +134,6 @@ class AndroidCore {
   static Future<String> dataDir() async =>
       await _channel.invokeMethod<String>('dataDir') ?? '';
 
-  /// Only a new installation asks Android for country codes. It does not
-  /// read persistent identifiers, change the language, or modify saved routing.
-  static Future<void> prepareFirstRunRouting(
-    AppSettings settings, {
-    String? systemCountry,
-  }) async {
-    if (!settings.firstRun) return;
-    Map<String, String>? countries;
-    try {
-      countries = await _channel
-          .invokeMapMethod<String, String>('routingCountries')
-          .timeout(const Duration(seconds: 2));
-    } on Exception {
-      // No telephony, an unavailable platform service, or a failed call:
-      // the system country still supplies a language-independent fallback.
-    }
-    settings.firstRunRegion = AppSettings.regionForCountries([
-      countries?['network_country'],
-      countries?['sim_country'],
-      systemCountry,
-    ]);
-  }
-
   AndroidCore(this._dataDir);
 
   final String _dataDir;
@@ -209,8 +185,7 @@ class AndroidCore {
   /// Reads [appRoutingMode] and [selectedAppsCount] again.
   static Future<void> loadRouting() async {
     try {
-      final enabled = await routingEnabled();
-      final r = await appRouting();
+      final (enabled, r) = await (routingEnabled(), appRouting()).wait;
       appRoutingMode.value = r.homeMode(enabled: enabled);
       selectedAppsCount.value = r.chosenCount;
     } catch (_) {}
@@ -240,10 +215,15 @@ class AndroidCore {
       await _channel.invokeMethod<void>('setRoutingEnabled', {'on': on});
 
   static Future<void> loadMode() async {
-    mode.value = await _channel.invokeMethod<String>('connectionMode') ?? 'vpn';
-    showSpeed.value = await _channel.invokeMethod<bool>('showSpeed') ?? false;
-    isTv = await _channel.invokeMethod<bool>('isTv') ?? false;
-    await loadRouting();
+    final (connection, speed, tv, _) = await (
+      _channel.invokeMethod<String>('connectionMode'),
+      _channel.invokeMethod<bool>('showSpeed'),
+      _channel.invokeMethod<bool>('isTv'),
+      loadRouting(),
+    ).wait;
+    mode.value = connection ?? 'vpn';
+    showSpeed.value = speed ?? false;
+    isTv = tv ?? false;
   }
 
   /// Whether this is a TV, worked with a remote: the home page then says

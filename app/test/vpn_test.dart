@@ -4,9 +4,85 @@ import 'package:material_ui/material_ui.dart';
 import 'package:vpn/app_settings.dart';
 import 'package:vpn/l10n/app_localizations.dart';
 import 'package:vpn/ui/app.dart';
+import 'package:vpn/ui/welcome_page.dart';
+import 'package:vpn/core/core_controller.dart';
+import 'package:vpn/ui/visible_poll.dart';
 import 'package:vpn/ui/about_page.dart';
 
 void main() {
+  test('OLED roles have no hue', () {
+    final c = oledTheme.colorScheme;
+    for (final ink in [
+      c.primary,
+      c.secondary,
+      c.tertiary,
+      c.error,
+      c.onError,
+      c.errorContainer,
+      c.onPrimary,
+      c.onSurface,
+      c.surfaceContainerLow,
+      c.surfaceContainer,
+      c.surfaceContainerHigh,
+      c.onSurfaceVariant,
+      c.surfaceContainerHighest,
+      c.outline,
+      c.outlineVariant,
+      c.inverseSurface,
+    ]) {
+      expect(ink.r, ink.g);
+      expect(ink.g, ink.b);
+    }
+  });
+
+  testWidgets('Iran is selected on first run even with a foreign locale', (
+    tester,
+  ) async {
+    tester.binding.platformDispatcher.localeTestValue = const Locale(
+      'en',
+      'US',
+    );
+    addTearDown(tester.binding.platformDispatcher.clearLocaleTestValue);
+    final core = CoreController(() => throw StateError('offline'));
+    addTearDown(core.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: oledTheme,
+        locale: const Locale('fa'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: VpnApp.localizationsDelegates,
+        home: WelcomePage(core: core, settings: AppSettings()..firstRun = true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final field = tester.widget<DropdownButtonFormField<String>>(
+      find.byType(DropdownButtonFormField<String>),
+    );
+    expect(field.initialValue, 'ir');
+    expect(find.text('ایران'), findsOneWidget);
+  });
+
+  testWidgets('detail reads pause on hide and exit on dispose', (tester) async {
+    var count = 0;
+    final poll = VisiblePoll(const Duration(seconds: 1), () async {
+      count++;
+    });
+    await tester.pump();
+    expect(count, 1);
+    final binding = tester.binding;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump(const Duration(seconds: 10));
+    expect(count, 1);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(count, 2);
+    poll.dispose();
+    await tester.pump(const Duration(seconds: 3));
+    expect(count, 2);
+  });
+
   test('Persian only and true black', () {
     expect(AppSettings().locale, const Locale('fa'));
     expect(AppLocalizations.supportedLocales, const [Locale('fa')]);

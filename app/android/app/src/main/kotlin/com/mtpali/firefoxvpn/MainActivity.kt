@@ -21,8 +21,6 @@ import android.net.VpnService
 import android.os.Build
 import android.provider.OpenableColumns
 import android.service.quicksettings.TileService
-import android.telephony.SubscriptionManager
-import android.telephony.TelephonyManager
 import androidx.webkit.ProxyConfig
 import androidx.webkit.ProxyController
 import androidx.webkit.WebViewFeature
@@ -258,7 +256,6 @@ class MainActivity : FlutterActivity() {
                 // The phone's main processor type (arm64-v8a, armeabi-v7a, ...).
                 "abi" -> result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: "")
                 "isTv" -> result.success(isTv(resources.configuration))
-                "routingCountries" -> inBackground(result) { routingCountries() }
                 "storePage" -> {
                     // Same four public destinations, caption and labels as MobileTina X7.
                     try {
@@ -293,27 +290,6 @@ class MainActivity : FlutterActivity() {
 
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
-
-    /** Country codes for first-run routing; no phone or location permissions. */
-    private fun routingCountries(): Map<String, String> {
-        if (!packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) {
-            return emptyMap()
-        }
-        val service = getSystemService(TelephonyManager::class.java) ?: return emptyMap()
-        // On dual-SIM devices use the subscription selected for mobile data.
-        val phone = runCatching {
-            val subscription = SubscriptionManager.getDefaultDataSubscriptionId()
-            if (subscription >= 0) {
-                service.createForSubscriptionId(subscription)
-            } else {
-                service
-            }
-        }.getOrDefault(service)
-        return mapOf(
-            "network_country" to runCatching { phone.networkCountryIso ?: "" }.getOrDefault(""),
-            "sim_country" to runCatching { phone.simCountryIso ?: "" }.getOrDefault("")
-        )
-    }
 
     /** Runs [work] off the UI thread and answers with its value. */
     private fun inBackground(result: Result, work: () -> Any?) {

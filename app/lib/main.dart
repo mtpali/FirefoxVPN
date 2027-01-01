@@ -14,7 +14,6 @@ Future<void> main() => runAndroid();
 Future<void> runAndroid() async {
   WidgetsFlutterBinding.ensureInitialized();
   AndroidCore.listenForHomeRequests();
-  // Edge to edge: the home page's hero colors the status bar.
   await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   SystemChrome.setSystemUIOverlayStyle(
     const SystemUiOverlayStyle(
@@ -23,14 +22,11 @@ Future<void> runAndroid() async {
       statusBarIconBrightness: Brightness.light,
     ),
   );
-  final dataDir = await AndroidCore.dataDir();
+  final (dataDir, _) = await (
+    AndroidCore.dataDir(),
+    AndroidCore.loadMode(),
+  ).wait;
   final settings = await AppSettings.load(dataDir);
-  await AndroidCore.loadMode();
-  await AndroidCore.prepareFirstRunRouting(
-    settings,
-    systemCountry:
-        WidgetsBinding.instance.platformDispatcher.locale.countryCode,
-  );
   final core = CoreController(
     AndroidCore(dataDir).connect,
     turnOn: AndroidCore.setOn,

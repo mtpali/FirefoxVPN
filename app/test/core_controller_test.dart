@@ -7,12 +7,14 @@ import 'package:vpn/core/models.dart';
 /// and whose next [errorNext] status reads and [accountErrors] accounts
 /// reads answer an error.
 class _FlakyApi implements CoreApi {
+  int reads = 0;
   int failNext = 0;
   int errorNext = 0;
   int accountErrors = 0;
 
   @override
   Future<CoreStatus> status() async {
+    reads++;
     if (failNext > 0) {
       failNext--;
       throw const CoreUnavailable(CoreProblem.notAnswering, 'connection reset');
@@ -110,6 +112,25 @@ class _DelayApi implements CoreApi {
 }
 
 void main() {
+  testWidgets('UI polling pauses while hidden and resumes once', (
+    tester,
+  ) async {
+    final api = _FlakyApi();
+    final core = CoreController(() async => api)..start();
+    addTearDown(core.dispose);
+    await tester.pump();
+    expect(api.reads, 1);
+    core.onScreen = false;
+    await tester.pump(const Duration(seconds: 30));
+    expect(api.reads, 1);
+    core.onScreen = true;
+    core.onScreen = true;
+    await tester.pump();
+    expect(api.reads, 2);
+    await tester.pump(const Duration(seconds: 2));
+    expect(api.reads, 3);
+    core.stopPolling();
+  });
   group('the delay is measured again', () {
     Future<int> measured(
       _DelayApi api, {
@@ -203,34 +224,37 @@ void main() {
     core.dispose();
   });
 
-  test('a core that only answers errors does not keep its last status', () async {
-    final api = _FlakyApi();
-    final core = CoreController(
-      () async => api,
-      pollInterval: const Duration(hours: 1),
-    );
-    await core.refresh();
-    api.errorNext = 1;
-    await core.refresh();
-    expect(core.connected, isTrue, reason: 'one error is passing');
-    await core.refresh();
-    expect(core.connected, isTrue);
+  test(
+    'a core that only answers errors does not keep its last status',
+    () async {
+      final api = _FlakyApi();
+      final core = CoreController(
+        () async => api,
+        pollInterval: const Duration(hours: 1),
+      );
+      await core.refresh();
+      api.errorNext = 1;
+      await core.refresh();
+      expect(core.connected, isTrue, reason: 'one error is passing');
+      await core.refresh();
+      expect(core.connected, isTrue);
 
-    api.errorNext = 2;
-    await core.refresh();
-    await core.refresh();
-    expect(core.unavailable?.problem, CoreProblem.notAnswering);
-    expect(core.connected, isFalse);
+      api.errorNext = 2;
+      await core.refresh();
+      await core.refresh();
+      expect(core.unavailable?.problem, CoreProblem.notAnswering);
+      expect(core.connected, isFalse);
 
-    await core.refresh();
-    expect(core.connected, isTrue, reason: 'it answers again');
+      await core.refresh();
+      expect(core.connected, isTrue, reason: 'it answers again');
 
-    // The accounts alone failing: the status is current all the same.
-    api.accountErrors = 3;
-    for (var i = 0; i < 3; i++) {
-      await core.refresh(accountsToo: true);
-    }
-    expect(core.connected, isTrue);
-    core.dispose();
-  });
+      // The accounts alone failing: the status is current all the same.
+      api.accountErrors = 3;
+      for (var i = 0; i < 3; i++) {
+        await core.refresh(accountsToo: true);
+      }
+      expect(core.connected, isTrue);
+      core.dispose();
+    },
+  );
 }

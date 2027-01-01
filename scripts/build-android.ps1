@@ -1,5 +1,5 @@
 # Builds the Android app with its core into dist\VPN-<version>-android\:
-# one APK per ABI (arm64-v8a, armeabi-v7a, x86_64). It first binds the Go
+# only the ARMv7 APK. It first binds the Go
 # core into app\android\app\libs\core.aar with gomobile, then builds the
 # Flutter app. The version is "major.minor.patch" from app\pubspec.yaml, passed
 # to the app (APP_VERSION) and to the core (version.Current).
@@ -92,11 +92,11 @@ try {
         # module up on the module proxy or the checksum database.
         $env:GOPRIVATE = $local.Module
         $env:GOFLAGS = '-mod=mod'
-        gomobile bind -target=android -androidapi 24 -trimpath -tags ($local.Tags -join ',') `
+        gomobile bind -target=android/arm -androidapi 24 -trimpath -tags ($local.Tags -join ',') `
             -ldflags $ldflags `
             -o ..\app\android\app\libs\core.aar ./mobile
     } else {
-        gomobile bind -target=android -androidapi 24 -trimpath `
+        gomobile bind -target=android/arm -androidapi 24 -trimpath `
             -ldflags $ldflags `
             -o ..\app\android\app\libs\core.aar ./mobile
     }
@@ -115,7 +115,7 @@ try {
 # build may put there. It goes into the APK as libaether.so, which Android
 # unpacks into the app's native library folder, where the core runs it.
 # Without it the app has no WARP.
-foreach ($abi in 'arm64-v8a', 'armeabi-v7a', 'x86_64') {
+foreach ($abi in 'armeabi-v7a') {
     $engine = "$root\third_party\aether\android-$abi\aether"
     $libs = "$root\app\android\app\src\main\jniLibs\$abi"
     if (Test-Path $engine) {
@@ -135,13 +135,10 @@ try {
     flutter pub get --offline
     if ($LASTEXITCODE -ne 0) { flutter pub get }
     if ($LASTEXITCODE -ne 0) { throw 'flutter pub get failed' }
-    flutter build apk --release --no-pub --split-per-abi --dart-define=APP_VERSION=$version
+    flutter build apk --release --no-pub --target-platform=android-arm --split-per-abi --split-debug-info="$root\app\build\symbols" --dart-define=APP_VERSION=$version
     if ($LASTEXITCODE -ne 0) { throw 'flutter build failed' }
 } finally { Pop-Location }
 
 New-Item -ItemType Directory -Force $out | Out-Null
-foreach ($apk in Get-ChildItem "$root\app\build\app\outputs\flutter-apk\app-*-release.apk") {
-    $name = $apk.Name -replace '^app-', "VPN-$version-" -replace '-release', ''
-    Copy-Item $apk.FullName (Join-Path $out $name) -Force
-}
-Get-ChildItem $out | ForEach-Object { Write-Host ("Built {0} ({1:N1} MB)" -f $_.FullName, ($_.Length / 1MB)) }
+Copy-Item "$root\app\build\app\outputs\flutter-apk\app-armeabi-v7a-release.apk" "$out\VPN-ARMv7.apk" -Force
+Get-Item "$out\VPN-ARMv7.apk"

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import 'connections_view.dart';
 import 'format.dart';
 import 'widgets.dart';
+import 'visible_poll.dart';
 
 /// The core's live log: a level and text filter, auto-scroll,
 /// clear, and copy; on a computer also the proxy's connections, in a
@@ -44,7 +44,7 @@ class _LogsPageState extends State<LogsPage> {
 
   final _entries = <LogEntry>[];
   final _scroll = ScrollController();
-  Timer? _timer;
+  late final VisiblePoll _poll;
   int _after = 0;
   bool _reading = false;
   String _minLevel = 'DEBUG';
@@ -62,13 +62,12 @@ class _LogsPageState extends State<LogsPage> {
     super.initState();
     _after = widget.core.logsClearedAfter;
     _readVerbose();
-    _read();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _read());
+    _poll = VisiblePoll(const Duration(seconds: 1), _read);
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _poll.dispose();
     _scroll.dispose();
     super.dispose();
   }

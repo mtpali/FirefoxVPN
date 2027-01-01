@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../core/core_api.dart';
@@ -8,6 +6,7 @@ import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 import 'format.dart';
 import 'widgets.dart';
+import 'visible_poll.dart';
 
 /// The span the total covers.
 enum _Period { all, week, month }
@@ -33,7 +32,7 @@ class _DataUsageViewState extends State<DataUsageView> {
 
   DataUsage? _usage;
   CoreUnavailable? _problem;
-  Timer? _timer;
+  late final VisiblePoll _poll;
   _Period _period = _Period.all;
 
   /// The page of days shown, 0 the newest.
@@ -42,13 +41,12 @@ class _DataUsageViewState extends State<DataUsageView> {
   @override
   void initState() {
     super.initState();
-    _load();
-    _timer = Timer.periodic(_refresh, (_) => _load());
+    _poll = VisiblePoll(_refresh, _load);
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _poll.dispose();
     super.dispose();
   }
 

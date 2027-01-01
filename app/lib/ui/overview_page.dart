@@ -524,8 +524,8 @@ class _HomePalette {
 
   final Color text = Colors.white;
   final Color muted = Midnight.muted;
-  final Color card = const Color(0xFF0D1111);
-  final Color cardBorder = const Color(0xFF232D2A);
+  final Color card = const Color(0xFF0D0D0D);
+  final Color cardBorder = const Color(0xFF2C2C2C);
   final Color idle = Midnight.idle;
   final Color connected = Midnight.connected;
   final Color busy = Midnight.busy;
@@ -759,7 +759,7 @@ class _PhoneHome extends StatelessWidget {
                 problem(
                   _ProblemBox(
                     text: l.failWarp,
-                    color: warpOrange,
+                    color: warpInk,
                     icon: Icons.hourglass_top_rounded,
                     tooltip: '',
                     onTap: onOpenWarp,
@@ -777,7 +777,7 @@ class _PhoneHome extends StatelessWidget {
                         ? l.failWarpGaveUp
                         : failureCodeText(l, status.connectFailure),
                     // WARP still looking for a way through is a wait, not an error.
-                    color: warpWait ? warpOrange : p.error,
+                    color: warpWait ? warpInk : p.error,
                     icon: warpWait
                         ? Icons.hourglass_top_rounded
                         : Icons.error_outline_rounded,
@@ -1356,7 +1356,7 @@ class _HomeDelay extends StatelessWidget {
                 Text(
                   l.warpHelped,
                   style: theme.textTheme.labelMedium?.copyWith(
-                    color: warpOrange,
+                    color: warpInk,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -1414,7 +1414,7 @@ class _PowerOrb extends StatelessWidget {
           child: Tooltip(
             message: tooltip,
             child: Material(
-              color: on ? color.withValues(alpha: 0.09) : Colors.black,
+              color: on && !active ? Colors.white : Colors.black,
               shape: CircleBorder(side: BorderSide(color: color, width: 2.5)),
               child: InkWell(
                 autofocus: autofocus,
@@ -1427,7 +1427,7 @@ class _PowerOrb extends StatelessWidget {
                         ? Icons.hourglass_top_rounded
                         : Icons.power_settings_new_rounded,
                     size: 63 * scale,
-                    color: color,
+                    color: on && !active ? Colors.black : color,
                   ),
                 ),
               ),

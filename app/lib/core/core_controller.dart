@@ -70,7 +70,19 @@ class CoreController extends ChangeNotifier {
 
   /// The app is on the screen (main.dart): what it does for the user to see
   /// waits while it is not.
-  bool onScreen = true;
+  bool _onScreen = true;
+  bool _started = false;
+  bool get onScreen => _onScreen;
+  set onScreen(bool visible) {
+    if (_onScreen == visible || _disposed) return;
+    _onScreen = visible;
+    if (!_started) return;
+    if (visible) {
+      start();
+    } else {
+      _pausePolling();
+    }
+  }
 
   /// The latest connection test, ours or the core's automatic one.
   ConnectionTest? get lastTest => _test ?? status?.lastTest;
@@ -108,6 +120,9 @@ class CoreController extends ChangeNotifier {
   bool get connected => _api != null && unavailable == null;
 
   void start() {
+    if (_disposed) return;
+    _started = true;
+    if (!onScreen) return;
     _timer ??= Timer.periodic(pollInterval, (_) => refresh());
     refresh();
   }
@@ -120,8 +135,6 @@ class CoreController extends ChangeNotifier {
     var statusRead = false;
     try {
       final api = _api ??= await _connect();
-      // Flags the app does not carry come from this core.
-
       final next = await api.status();
       statusRead = true;
       final readAccounts = accountsToo || accounts == null || _tick % 3 == 0;
@@ -374,8 +387,16 @@ class CoreController extends ChangeNotifier {
 
   /// Stops polling, before the app quits.
   void stopPolling() {
+    _started = false;
+    _pausePolling();
+  }
+
+  // This only pauses UI reads. The foreground VPN service stays connected.
+  void _pausePolling() {
     _timer?.cancel();
     _timer = null;
+    _quick?.cancel();
+    _quick = null;
   }
 
   Future<void> activate(Account a) =>
@@ -544,8 +565,7 @@ class CoreController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
-    _timer?.cancel();
-    _quick?.cancel();
+    stopPolling();
     _api?.close();
     super.dispose();
   }

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +9,7 @@ import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 import 'format.dart';
 import 'widgets.dart';
+import 'visible_poll.dart';
 
 /// The proxy's connections, as the core lists them (memory only): the open
 /// ones and the last closed ones, in the order they started (new ones at
@@ -60,7 +60,7 @@ String _title(AppLocalizations l, String key) => switch (key) {
 
 class _ConnectionsViewState extends State<ConnectionsView> {
   List<ProxyConnection> _all = const [];
-  Timer? _timer;
+  late final VisiblePoll _poll;
   bool _reading = false;
   String _text = '';
   bool _follow = true;
@@ -76,13 +76,12 @@ class _ConnectionsViewState extends State<ConnectionsView> {
   @override
   void initState() {
     super.initState();
-    _read();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _read());
+    _poll = VisiblePoll(const Duration(seconds: 1), _read);
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _poll.dispose();
     _sideways.dispose();
     _down.dispose();
     super.dispose();
@@ -364,8 +363,8 @@ class _Row extends StatelessWidget {
     final muted = _mono.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final (label, color) = switch (c.route) {
       'vpn' => (l.connRouteVpn, StatusColors.good),
-      'direct' => (l.connRouteDirect, const Color(0xFF3E8AF0)),
-      'warp' => (l.connRouteWarp, const Color(0xFFF38020)),
+      'direct' => (l.connRouteDirect, StatusColors.busy),
+      'warp' => (l.connRouteWarp, warpInk),
       'blocked' => (l.connRouteBlocked, StatusColors.idle),
       'port' => (l.connRoutePort, StatusColors.busy),
       'failed' => (l.connRouteFailed, StatusColors.bad),

@@ -18,11 +18,6 @@ class AppSettings extends ChangeNotifier {
   /// True until the user finished the welcome page.
   bool firstRun = false;
 
-  /// Android's first-run routing suggestion, prepared before the welcome
-  /// page opens. Empty means no region; null keeps desktop suggestions.
-  /// This is derived locally for this run and is not saved as a preference.
-  String? firstRunRegion;
-
   /// Shows the public IP (the address websites see). Off by default: the
   /// location is shown by its country either way.
   bool showPublicIp = false;
@@ -54,30 +49,8 @@ class AppSettings extends ChangeNotifier {
   /// The core's routing regions (`routing.region`); empty is none.
   static const regions = ['ir', 'cn', 'ru', 'af', 'tr', 'id', 'br', ''];
 
-  /// Prefer the current network country, then the SIM's country, then the
-  /// system country. A known unsupported country means no regional bypass:
-  /// an Iranian SIM roaming in another country must not imply Iran.
-  static String regionForCountries(Iterable<String?> countries) {
-    for (final value in countries) {
-      final country = (value ?? '').trim().toLowerCase();
-      if (!RegExp(r'^[a-z]{2}$').hasMatch(country)) continue;
-      return regions.contains(country) ? country : '';
-    }
-    return '';
-  }
-
+  static const defaultRegion = 'ir';
   Locale get locale => const Locale('fa');
-  static String? regionForLanguage(String language) =>
-      language == 'fa' ? 'ir' : null;
-
-  /// The region to offer first: from [language], else from the system's
-  /// country ([countryCode], such as IR), else none.
-  static String suggestedRegion(String language, String? countryCode) {
-    final byLanguage = regionForLanguage(language);
-    if (byLanguage != null) return byLanguage;
-    final country = (countryCode ?? '').toLowerCase();
-    return regions.contains(country) ? country : '';
-  }
 
   static Future<AppSettings> load(String dataDir) async {
     final s = AppSettings(

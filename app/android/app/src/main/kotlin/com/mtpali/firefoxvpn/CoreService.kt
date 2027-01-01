@@ -435,14 +435,14 @@ class CoreService : VpnService() {
     }
 
     /**
-     * The VPN's notification: the flag and name (in Persian) of
+     * The VPN's notification: the name (in Persian) of
      * the country [code] the traffic leaves from, or "Connecting…" while it
      * is unknown; a Stop action.
      */
     private fun notification(code: String): Notification {
         val state = when {
             code == NO_NETWORK -> getString(R.string.notification_no_network)
-            code.length == 2 -> "${flag(code)}  ${Locale.Builder().setRegion(code).build().getDisplayCountry(Locale.forLanguageTag("fa"))}"
+            code.length == 2 -> Locale.Builder().setRegion(code).build().getDisplayCountry(Locale.forLanguageTag("fa"))
             else -> getString(R.string.notification_connecting)
         }
         // The speed beside the place, on the line shown when collapsed; the
@@ -665,12 +665,6 @@ class CoreService : VpnService() {
 
         private const val COUNTRY_POLL_MS = 3000L
         private const val SPEED_POLL_MS = 2000L
-
-        /** A country's flag emoji: its code in regional indicator letters. */
-        fun flag(code: String): String =
-            code.uppercase().filter { it in 'A'..'Z' }
-                .map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }
-                .joinToString("")
 
         /** The VPN interface's MTU, which the tunnel gets too. */
         private const val MTU = 1500

@@ -7,16 +7,14 @@ import '../core/core_controller.dart';
 import '../core/models.dart';
 import '../l10n/app_localizations.dart';
 import 'widgets.dart';
+import 'visible_poll.dart';
 
 /// What WARP is doing, under its switch: a card with its state, the way
 /// the connection takes (this network's operator, WARP's Cloudflare data
 /// center, the country sites see), a test, and its engine's last log lines.
 /// Read again every few seconds while shown.
 class WarpDetails extends StatefulWidget {
-  const WarpDetails({
-    super.key,
-    required this.core,
-  });
+  const WarpDetails({super.key, required this.core});
 
   final CoreController core;
 
@@ -27,7 +25,7 @@ class WarpDetails extends StatefulWidget {
 
 class _WarpDetailsState extends State<WarpDetails> {
   WarpInfo? _info;
-  Timer? _timer;
+  late final VisiblePoll _poll;
   bool _testing = false;
   WarpTest? _test;
   String _testError = '';
@@ -39,13 +37,12 @@ class _WarpDetailsState extends State<WarpDetails> {
   @override
   void initState() {
     super.initState();
-    _read();
-    _timer = Timer.periodic(const Duration(seconds: 3), (_) => _read());
+    _poll = VisiblePoll(const Duration(seconds: 3), _read);
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _poll.dispose();
     _hideTest?.cancel();
     super.dispose();
   }
@@ -169,7 +166,7 @@ class _StateCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final color = switch (tone) {
-      _Tone.good => warpOrange,
+      _Tone.good => warpInk,
       _Tone.busy => scheme.primary,
       _Tone.bad => scheme.error,
       _Tone.off => scheme.onSurfaceVariant,
@@ -262,7 +259,7 @@ class _Path extends StatelessWidget {
             : '—',
         detail: info.latency,
         lit: true,
-        color: warpOrange,
+        color: warpInk,
       ),
       _Step(
         flag: test.country,
@@ -274,7 +271,7 @@ class _Path extends StatelessWidget {
           if (test.ip.isNotEmpty) test.ip,
         ].join(' · '),
         lit: true,
-        color: warpOrange,
+        color: warpInk,
       ),
       if (exit != null && exit.countryCode.isNotEmpty)
         _Step(
@@ -477,9 +474,8 @@ class _Log extends StatelessWidget {
                   icon: const Icon(Icons.copy_rounded, size: 18),
                   onPressed: () {
                     Clipboard.setData(ClipboardData(text: lines.join('\n')));
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(l.logsCopied)));
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(l.logsCopied)));
                   },
                 ),
                 IconButton(

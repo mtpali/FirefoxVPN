@@ -3179,7 +3179,7 @@ class _UpstreamTestCard extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final color = test.ok ? Colors.green.shade600 : scheme.error;
+    final color = test.ok ? scheme.primary : scheme.error;
     final title = test.ok
         ? l.upstreamProxyWorks
         : test.stage == 'address'
@@ -3596,7 +3596,7 @@ class _DestinationTestState extends State<_DestinationTest> {
     final (text, color) = switch (r?.route) {
       'direct' => (l.routeDirect, StatusColors.good),
       'block' => (l.routeBlock, StatusColors.bad),
-      'warp' => (l.connRouteWarp, const Color(0xFFF38020)),
+      'warp' => (l.connRouteWarp, warpInk),
       _ => (l.routeProxy, theme.colorScheme.primary),
     };
     return Column(

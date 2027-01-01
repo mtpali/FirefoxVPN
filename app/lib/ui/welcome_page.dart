@@ -1,11 +1,11 @@
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
 import '../app_settings.dart';
 import '../core/android_core.dart';
 import '../core/core_controller.dart';
+import '../core/core_api.dart';
 import '../l10n/app_localizations.dart';
 import 'widgets.dart';
 
@@ -22,31 +22,29 @@ class WelcomePage extends StatefulWidget {
 }
 
 class _WelcomePageState extends State<WelcomePage> {
-  late String _region;
+  String _region = AppSettings.defaultRegion;
   bool _saving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    final system = PlatformDispatcher.instance.locale;
-    _region =
-        widget.settings.firstRunRegion ??
-        AppSettings.suggestedRegion('fa', system.countryCode);
-  }
 
   Future<void> _start() async {
     setState(() => _saving = true);
     final region = _region;
-    await runShowingErrors(
+    final saved = await runShowingErrors(
       context,
       () => widget.core.editSettings((config) {
-        final routing = config['routing'];
-        if (routing is! Map<String, Object?>) return;
+        final routing = config['routing'] ??= <String, Object?>{};
+        if (routing is! Map<String, Object?>) {
+          throw const CoreApiException(500, 'ذخیرهٔ منطقه ممکن نشد.');
+        }
         routing['enabled'] = region.isNotEmpty;
         if (region.isNotEmpty) routing['region'] = region;
       }),
     );
-    widget.settings.update(firstRun: false);
+    if (!mounted) return;
+    if (saved) {
+      widget.settings.update(firstRun: false);
+    } else {
+      setState(() => _saving = false);
+    }
   }
 
   @override
@@ -65,12 +63,6 @@ class _WelcomePageState extends State<WelcomePage> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Icon(
-                    Icons.shield_rounded,
-                    size: 56,
-                    color: theme.colorScheme.primary,
-                  ),
-                  const SizedBox(height: 16),
                   Text(
                     l.welcomeTitle,
                     textAlign: TextAlign.center,
@@ -97,9 +89,9 @@ class _WelcomePageState extends State<WelcomePage> {
                       prefixIcon: const Icon(Icons.alt_route_rounded),
                       border: const OutlineInputBorder(),
                     ),
-                    onChanged: (v) => setState(() {
-                      _region = v!;
-                    }),
+                    onChanged: _saving
+                        ? null
+                        : (v) => setState(() => _region = v!),
                     items: [
                       for (final r in AppSettings.regions)
                         DropdownMenuItem(
@@ -110,8 +102,6 @@ class _WelcomePageState extends State<WelcomePage> {
                   ),
                   const SizedBox(height: 28),
                   FilledButton(
-                    // A TV starts on Start: the remote's OK goes on with
-                    // the language and the country it found.
                     autofocus: Platform.isAndroid && AndroidCore.isTv,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(48),

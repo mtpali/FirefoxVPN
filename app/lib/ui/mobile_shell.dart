@@ -328,7 +328,19 @@ class _SettingsListState extends State<_SettingsList> {
         row(
           Icons.storefront_outlined,
           l.navAbout,
-          () => push(l.navAbout, () => const AboutPage()),
+          () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (context) => Scaffold(
+                appBar: AppBar(
+                  title: Text(AppLocalizations.of(context).navAbout),
+                ),
+                body: SafeArea(
+                  top: false,
+                  child: _MobileShellState._readable(const AboutPage()),
+                ),
+              ),
+            ),
+          ),
         ),
         // The app's port and the web dashboard: computers only (a narrow
         // window shows this layout too); last of all.

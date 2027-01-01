@@ -17,20 +17,16 @@ const firefoxAccountSignUpUrl = 'https://accounts.firefox.com/';
 const firefoxAccountSetPasswordUrl =
     'https://accounts.firefox.com/reset_password/';
 
-/// Status colors that read in both themes.
-/// Download and upload wherever traffic is shown: a cool teal and a warm
-/// olive, told apart at a glance and quiet beside the app's violet.
-/// Cloudflare WARP's orange, for what WARP does.
-const warpOrange = Color(0xFFF38020);
-
-const downloadColor = Color(0xFF00A3A8);
-const uploadColor = Color(0xFF9CAF00);
+/// Status is also distinguished by text and icons.
+const warpInk = Color(0xFFDEDEDE);
+const downloadColor = Colors.white;
+const uploadColor = Color(0xFF999999);
 
 abstract final class StatusColors {
-  static const good = Color(0xFF22A06B);
-  static const busy = Color(0xFFE2A400);
-  static const bad = Color(0xFFE5484D);
-  static const idle = Color(0xFF8B8D98);
+  static const good = Colors.white;
+  static const busy = Color(0xFFCDCDCD);
+  static const bad = Color(0xFFF3F3F3);
+  static const idle = Color(0xFFA8A8A8);
 }
 
 /// How the app presents the engine state.
@@ -128,17 +124,12 @@ class CloudflareLogo extends StatelessWidget {
 
   final double? height;
 
-  /// One color for the whole cloud, as on [cloudflareOrange]; its own
-  /// two oranges otherwise.
   final Color? color;
 
   @override
   Widget build(BuildContext context) =>
-      Icon(Icons.cloud_rounded, size: height ?? 20, color: color ?? warpOrange);
+      Icon(Icons.cloud_rounded, size: height ?? 20, color: color ?? warpInk);
 }
-
-/// Cloudflare's orange, the ground of WARP's tile.
-const cloudflareOrange = Color(0xFFF38020);
 
 /// The flag code of WARP alone, which has no country until a test.
 const warpPlace = 'WARP';
@@ -154,11 +145,11 @@ String locationName(AppLocalizations l, String code, String name) =>
 abstract final class Midnight {
   static const top = Color(0xFF000000);
   static const bottom = Color(0xFF000000);
-  static const connected = Color(0xFF10D9A0);
-  static const busy = Color(0xFFFFB547);
-  static const error = Color(0xFFFF5C7A);
-  static const idle = Color(0xFF84B6FF);
-  static const muted = Color(0xFFADB8BE);
+  static const connected = StatusColors.good;
+  static const busy = StatusColors.busy;
+  static const error = StatusColors.bad;
+  static const idle = StatusColors.idle;
+  static const muted = Color(0xFFB8B8B8);
 }
 
 /// Use the server's name only for unknown region codes.
@@ -356,65 +347,41 @@ List<Notice> homeNotices(List<Notice> notices) => [
     if (n.kind != 'port') n,
 ];
 
-/// A country's flag, 4:3 with rounded corners; a star for the recommended
-/// location, and the code in a small box when there is no flag for it.
+/// Region codes avoid fetching and decoding a flag per server.
 class CountryFlag extends StatelessWidget {
   const CountryFlag({super.key, required this.code, this.width = 28});
-
   final String code;
   final double width;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final height = width * 3 / 4;
-    final fallback = Container(
+    final height = width * 0.75;
+    return Container(
       width: width,
       height: height,
       alignment: Alignment.center,
-      color: scheme.secondaryContainer,
-      child: Text(
-        code.toUpperCase(),
-        style: TextStyle(
-          fontSize: height * 0.45,
-          fontWeight: FontWeight.w700,
-          color: scheme.onSecondaryContainer,
-        ),
-      ),
-    );
-    return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(4),
-        border: Border.all(
-          color: scheme.outlineVariant.withValues(alpha: 0.6),
-          width: 0.5,
-        ),
+        color: scheme.secondaryContainer,
+        border: Border.all(color: scheme.outlineVariant, width: 0.5),
       ),
-      clipBehavior: Clip.antiAlias,
       child: code == warpPlace
-          // WARP: Cloudflare's own cloud in white on its orange, a tile
-          // as full as a flag's.
-          ? Container(
-              width: width,
-              height: height,
-              alignment: Alignment.center,
-              color: cloudflareOrange,
-              padding: EdgeInsets.symmetric(horizontal: width * 0.1),
-              child: const CloudflareLogo(color: Colors.white),
-            )
+          ? CloudflareLogo(height: height * 0.72)
           : isRecommendedPlace(code)
-          ? Container(
-              width: width,
-              height: height,
-              alignment: Alignment.center,
-              color: scheme.primaryContainer,
-              child: Icon(
-                Icons.auto_awesome_rounded,
-                size: height * 0.7,
-                color: scheme.onPrimaryContainer,
-              ),
+          ? Icon(
+              Icons.star_rounded,
+              size: height * 0.75,
+              color: scheme.onSecondaryContainer,
             )
-          : fallback,
+          : Text(
+              code.toUpperCase(),
+              style: TextStyle(
+                fontSize: height * 0.45,
+                fontWeight: FontWeight.w700,
+                color: scheme.onSecondaryContainer,
+              ),
+            ),
     );
   }
 }
