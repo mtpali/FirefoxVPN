@@ -34,7 +34,9 @@ internal object VpnHotspot {
         if (!enabled) {
             current?.stop("off") ?: run { state = "off" }
         } else if (current == null) {
-            if (!tunnel || !CoreService.on || !CoreService.usesVpn(context)) {
+            if (!CoreService.usesVpn(context)) {
+                state = "proxy"
+            } else if (!tunnel || !CoreService.on) {
                 state = "vpn"
             } else {
                 val session = Session(context.applicationContext)
@@ -59,9 +61,22 @@ internal object VpnHotspot {
         private var ap: String? = null
         private var stopping: String? = null
         private var watching = false
-        private val timeout = Runnable { stop("timeout") }
+        private val filter = IntentFilter("android.net.conn.TETHER_STATE_CHANGED")
+        private val wifiName = Regex("(wlan|swlan|softap|ap|wifi|ap_br_wlan|wlan_ap|sap)[0-9]*")
+
+        // Xiaomi builds can expose the active AP in this system broadcast
+        // even when dumpsys has a different format. Never guess from a
+        // private IPv4 address: the phone could be a Wi-Fi client instead.
+        private fun activeAp(): String? = runCatching {
+            app.registerReceiver(null, filter)?.getStringArrayListExtra("tetherArray")
+                ?.filter { wifiName.matches(it) }?.singleOrNull()
+        }.getOrNull()
+
+        private val timeout = Runnable { stop(if (approved) "slow" else "timeout") }
         private val receiver = object : BroadcastReceiver() {
             override fun onReceive(context: Context, intent: Intent) {
+                // A cached broadcast can predate the successful root check.
+                if (isInitialStickyBroadcast) return
                 val active = intent.getStringArrayListExtra("tetherArray") ?: return
                 val name = ap ?: return
                 if (name !in active) stop("wifi")
@@ -71,7 +86,7 @@ internal object VpnHotspot {
         fun launch() {
             main.postDelayed(timeout, 45000L)
             thread(name = "VPN-hotspot", isDaemon = true) {
-                var outcome = "root"
+                var outcome = "su"
                 var child: Process? = null
                 try {
                     // This is a fixed APK resource. No argument, executable
@@ -81,6 +96,7 @@ internal object VpnHotspot {
                     val p = ProcessBuilder("su", "-c", script)
                         .redirectErrorStream(true).start()
                     child = p
+                    outcome = "root"
                     main.post {
                         process = p
                         if (stopping != null) closePipe()
@@ -94,7 +110,11 @@ internal object VpnHotspot {
                                     outcome = "rules"
                                     main.post {
                                         approved = true
-                                        if (stopping == null && tunnel) send("start") else closePipe()
+                                        if (stopping == null && tunnel) {
+                                            state = "checking"
+                                            val hint = activeAp()
+                                            send(if (hint == null) "start" else "start $hint")
+                                        } else closePipe()
                                     }
                                 }
                                 event.startsWith("active:") -> {
@@ -102,7 +122,9 @@ internal object VpnHotspot {
                                     main.post { activated(event.substringAfter(':')) }
                                 }
                                 event in setOf("root", "vpn", "wifi", "forward", "conflict",
-                                    "rules", "cleanup", "offload") -> outcome = event
+                                    "rules", "cleanup", "offload", "subnet", "tun", "ip",
+                                    "filter", "ipv6", "dns", "nat", "route", "policy",
+                                    "return", "outbound") -> outcome = event
                             }
                         }
                     }
@@ -120,7 +142,6 @@ internal object VpnHotspot {
             if (stopping != null || !approved || !tunnel) return
             main.removeCallbacks(timeout)
             ap = name
-            val filter = IntentFilter("android.net.conn.TETHER_STATE_CHANGED")
             // Some Android builds omit this broadcast. The address check
             // also tears down the session when the AP disappears.
             watching = runCatching {

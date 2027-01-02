@@ -14,16 +14,32 @@ const proxyShareTitle = 'اشتراک VPN با پروکسی';
 
 String _hotspotHint(String state) => switch (state) {
   'starting' => 'در حال بررسی روت و مسیر اتصال…',
+  'checking' => 'روت تأیید شد. در حال بررسی هات‌اسپات…',
+  'su' => 'فرمان روت اجرا نشد. دسترسی برنامه به su را بررسی کنید.',
+  'proxy' => 'حالت «فقط پروکسی» فعال است. حالت اتصال را به VPN تغییر دهید.',
+  'tun' => 'رابط VPN پیدا نشد. VPN را قطع و دوباره وصل کنید.',
+  'ip' => 'گوشی اجازهٔ خواندن آدرس‌های شبکه را نداد.',
+  'subnet' => 'نشانی هات‌اسپات آماده نیست یا شبکهٔ خصوصی ‎/24 نیست.',
+  'filter' => 'فایروال گوشی اجازهٔ تنظیم مسیر اشتراک را نداد (IPv4).',
+  'ipv6' => 'مسدودسازی ترافیک خارج از VPN ممکن نشد (IPv6).',
+  'dns' => 'تنظیم مسیر DNS هات‌اسپات ممکن نشد.',
+  'nat' => 'گوشی تنظیم ترجمهٔ آدرس را نپذیرفت (NAT).',
+  'route' => 'افزودن مسیر هات‌اسپات به VPN ممکن نشد (Route).',
+  'policy' => 'اندروید قانون مسیریابی را نپذیرفت (IP Rule).',
+  'return' => 'مسیر برگشت از VPN به هات‌اسپات برقرار نشد.',
+  'outbound' => 'مسیر خروجی از هات‌اسپات به VPN برقرار نشد.',
+  'slow' => 'بررسی شبکه طول کشید. هات‌اسپات را بررسی و دوباره تلاش کنید.',
   'stopping' => 'در حال بازگرداندن مسیر شبکه…',
   'on' => 'فعال برای هات‌اسپات وای‌فای · تا پایان این اتصال',
   'root' => 'دسترسی روت داده نشد. مجوز برنامه را در مدیریت روت بررسی کنید.',
-  'wifi' => 'هات‌اسپات وای‌فای گوشی را روشن کنید و دوباره بزنید.',
+  'wifi' => 'هات‌اسپات وای‌فای شناسایی نشد. آن را روشن و دوباره امتحان کنید.',
   'vpn' => 'اول در حالت VPN وصل شوید و هات‌اسپات گوشی را روشن کنید.',
   'offload' => 'شتاب‌دهی سخت‌افزاری اشتراک اینترنت را در گزینه‌های توسعه‌دهنده خاموش کنید و هات‌اسپات را دوباره روشن کنید.',
   'forward' => 'اشتراک اینترنت گوشی هنوز آماده نیست.',
   'conflict' => 'تداخل با مسیر شبکهٔ دیگری وجود دارد.',
   'timeout' => 'مهلت تأیید روت تمام شد. دوباره امتحان کنید.',
   'cleanup' => 'پاک‌سازی مسیرها کامل نشد. هات‌اسپات را خاموش و گوشی را راه‌اندازی مجدد کنید.',
+  'rules' => 'روت تأیید شد اما اجرای فرمان‌های شبکه متوقف شد.',
   'off' => 'نیاز به روت و هات‌اسپات روشن · بدون تنظیم پروکسی',
   _ => 'اشتراک متوقف شد. روت و تنظیمات شبکه را بررسی کنید.',
 };
@@ -56,16 +72,49 @@ class _HotspotTileState extends State<HotspotTile> {
     }
   }
 
+  Future<void> _help() async {
+    try {
+      if (await AndroidCore.openHotspotHelp()) return;
+    } on PlatformException {
+      // Some ROMs hide the system page until developer mode is enabled.
+    }
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('این بخش را از تنظیمات گوشی باز کنید.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<String>(
     valueListenable: AndroidCore.hotspot,
-    builder: (context, state, _) => SwitchListTile(
-      secondary: const Icon(Icons.wifi_tethering_rounded),
-      title: const Text(hotspotTitle),
-      subtitle: Text(_hotspotHint(state)),
-      value: state == 'on',
-      onChanged: state == 'starting' || state == 'stopping' ? null : _request,
-    ),
+    builder: (context, state, _) {
+      final busy = const {'starting', 'checking', 'stopping'}.contains(state);
+      final tile = SwitchListTile(
+        secondary: const Icon(Icons.wifi_tethering_rounded),
+        title: const Text(hotspotTitle),
+        subtitle: Text(_hotspotHint(state)),
+        value: state == 'on',
+        onChanged: busy ? null : _request,
+      );
+      if (state != 'wifi' && state != 'offload') return tile;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          tile,
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 16),
+            child: TextButton(
+              onPressed: _help,
+              child: Text(
+                state == 'offload'
+                    ? 'باز کردن گزینه‌های توسعه‌دهنده'
+                    : 'باز کردن تنظیمات شبکه',
+              ),
+            ),
+          ),
+        ],
+      );
+    },
   );
 }
 

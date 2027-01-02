@@ -38,6 +38,7 @@ void main() {
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(channel, (call) async {
         calls.add(call.method);
+        if (call.method == 'hotspotHelp') return true;
         if (call.method == 'vpnHotspot') return 'off';
         if (call.method == 'setVpnHotspot') return 'root';
         fail('Unexpected: ${call.method}');
@@ -84,6 +85,16 @@ void main() {
       expect(calls.last, 'setVpnHotspot');
       expect(value(0), isFalse);
       expect(find.textContaining('دسترسی روت داده نشد'), findsOneWidget);
+      AndroidCore.hotspot.value = 'checking';
+      await tester.pumpAndSettle();
+      expect(find.textContaining('روت تأیید شد'), findsOneWidget);
+      expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile).first).onChanged, isNull);
+      AndroidCore.hotspot.value = 'offload';
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('باز کردن گزینه‌های توسعه‌دهنده'));
+      await tester.pumpAndSettle();
+      expect(calls.last, 'hotspotHelp');
+      expect(value(0), isFalse);
       AndroidCore.hotspot.value = 'on';
       await tester.pumpAndSettle();
       expect(value(0), isTrue);

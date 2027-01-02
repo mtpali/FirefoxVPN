@@ -126,6 +126,9 @@ class AndroidCore {
 
   static final hotspot = ValueNotifier<String>('off');
 
+  static Future<bool> openHotspotHelp() async =>
+      await _channel.invokeMethod<bool>('hotspotHelp') ?? false;
+
   static Future<void> readHotspot() async {
     hotspot.value = await _channel.invokeMethod<String>('vpnHotspot') ?? 'off';
   }

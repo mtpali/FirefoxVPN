@@ -109,6 +109,14 @@ class MainActivity : FlutterActivity() {
         VpnHotspot.listener = hotspotListener
         channel.setMethodCallHandler { call, result ->
             when (call.method) {
+                "hotspotHelp" -> {
+                    val action = if (VpnHotspot.state == "offload") {
+                        android.provider.Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS
+                    } else {
+                        android.provider.Settings.ACTION_WIRELESS_SETTINGS
+                    }
+                    result.success(runCatching { startActivity(Intent(action)) }.isSuccess)
+                }
                 "vpnHotspot" -> result.success(VpnHotspot.state)
                 "setVpnHotspot" -> result.success(VpnHotspot.set(this, call.argument<Boolean>("on") == true))
                 "dataDir" -> result.success(CoreService.dataDir(this).absolutePath)
